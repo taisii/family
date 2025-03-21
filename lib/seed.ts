@@ -1,4 +1,4 @@
-import { kv } from "@vercel/kv";
+// import { kv } from "@vercel/kv";
 import { Apartment, CleaningRecord, Invoice } from "./types";
 
 // 初期データ

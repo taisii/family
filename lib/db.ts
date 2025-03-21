@@ -1,4 +1,4 @@
-import { kv } from "@vercel/kv";
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Apartment, CleaningRecord, Invoice } from "./types";
 
 // モックデータ（Vercel KVが使えるようになったら削除）
