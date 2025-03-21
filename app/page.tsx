@@ -19,10 +19,10 @@ export default async function Home() {
       <div className="max-w-4xl mx-auto text-center space-y-12">
         <div className="space-y-4">
           <h1 className="text-4xl font-bold tracking-tight">
-            Welcome to Family App
+            アパート清掃業務管理システム
           </h1>
           <p className="text-muted-foreground text-lg">
-            安全で使いやすい家族向けアプリケーション
+            請求書作成の効率化・管理を実現するシステム
           </p>
         </div>
 
@@ -38,12 +38,10 @@ export default async function Home() {
             <CardDescription>
               {session ? (
                 <>
-                  ログインに成功しました。JWT認証を使用してセキュアな接続が確立されています。
+                  ログインに成功しました。業務管理システムをご利用いただけます。
                 </>
               ) : (
-                <>
-                  Google認証を使用して安全にログインできます。JWTトークンによりセキュリティが確保されています。
-                </>
+                <>Google認証を使用して安全にログインできます。</>
               )}
             </CardDescription>
           </CardHeader>
@@ -55,17 +53,26 @@ export default async function Home() {
               />
             </div>
           </CardContent>
-          <CardFooter className="flex justify-center">
-            <Button asChild className="px-8">
-              <Link href={session ? "/profile" : "/login"}>
-                {session ? "プロフィールを表示" : "ログインする"}
-              </Link>
-            </Button>
+          <CardFooter className="flex justify-center gap-4">
+            {session ? (
+              <>
+                <Button asChild variant="default" className="px-8">
+                  <Link href="/dashboard">ダッシュボードへ進む</Link>
+                </Button>
+                <Button asChild variant="outline" className="px-8">
+                  <Link href="/profile">プロフィールを表示</Link>
+                </Button>
+              </>
+            ) : (
+              <Button asChild className="px-8">
+                <Link href="/login">ログインする</Link>
+              </Button>
+            )}
           </CardFooter>
         </Card>
 
         <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-          <span>© {new Date().getFullYear()} Family App</span>
+          <span>© {new Date().getFullYear()} アパート清掃業務管理システム</span>
           <div className="h-4 w-px bg-border" />
           <Link href="/privacy" className="hover:underline underline-offset-4">
             プライバシーポリシー
