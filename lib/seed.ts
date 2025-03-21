@@ -1,4 +1,6 @@
 // import { kv } from "@vercel/kv";
+// Lintエラー回避のため、コメントアウトされているコード内でのみ使用する場合はインポートもコメントアウトします
+// import { edgeConfig } from "./edge-config";
 import { Apartment, CleaningRecord, Invoice } from "./types";
 
 // 初期データ
@@ -97,20 +99,16 @@ export async function seedDatabase() {
   try {
     console.log("Seeding database... (モックモード)");
 
-    // KV部分をコメントアウト
+    // Edge Config部分をコメントアウト
     /*
-    // 既存データを削除
-    await kv.del("apartments");
-    await kv.del("cleaningRecords");
-    await kv.del("invoices");
-    
-    // 新しいデータを挿入
-    await kv.set("apartments", seedApartments);
-    await kv.set("cleaningRecords", seedCleaningRecords);
-    await kv.set("invoices", seedInvoices);
+    // Edge Configにデータを設定
+    // 注意: Edge Configは小規模なデータ保存に適しています
+    await edgeConfig.set('apartments', seedApartments);
+    await edgeConfig.set('cleaningRecords', seedCleaningRecords);
+    await edgeConfig.set('invoices', seedInvoices);
     */
 
-    // 実際のKV操作は行わずにログだけ出す
+    // 実際のEdge Config操作は行わずにログだけ出す
     console.log("モックデータ:", {
       apartments: seedApartments,
       cleaningRecords: seedCleaningRecords,
