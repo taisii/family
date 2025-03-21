@@ -1,7 +1,6 @@
 import { CleaningList } from "./components/cleaning-list";
 import { getAllCleaningData } from "./actions";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { ErrorDisplay } from "./components/error-display";
 
 export default async function CleaningPage() {
   try {
@@ -35,29 +34,7 @@ export default async function CleaningPage() {
       errorMessage.includes("ユーザーデータが見つかりません");
 
     return (
-      <div className="container p-6 flex flex-col items-center justify-center min-h-[50vh]">
-        <div className="bg-red-50 border border-red-200 rounded-md p-6 max-w-md w-full text-center">
-          <h2 className="text-xl font-semibold text-red-800 mb-2">
-            エラーが発生しました
-          </h2>
-          <p className="text-red-600 mb-4">{errorMessage}</p>
-
-          {isAuthError ? (
-            <Link href="/login">
-              <Button className="bg-red-600 hover:bg-red-700">
-                ログインページへ戻る
-              </Button>
-            </Link>
-          ) : (
-            <Button
-              className="bg-red-600 hover:bg-red-700"
-              onClick={() => window.location.reload()}
-            >
-              再読み込み
-            </Button>
-          )}
-        </div>
-      </div>
+      <ErrorDisplay errorMessage={errorMessage} isAuthError={isAuthError} />
     );
   }
 }
