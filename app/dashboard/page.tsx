@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "../auth";
+import { auth } from "../../auth";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -31,7 +31,7 @@ export default async function Dashboard() {
             <p className="mb-4">
               アパート情報を管理します。新しいアパートの登録や既存のアパート情報の編集ができます。
             </p>
-            <Link href="/apartments">
+            <Link href="/dashboard/apartments">
               <Button className="w-full">アパート一覧へ</Button>
             </Link>
           </CardContent>
@@ -46,7 +46,7 @@ export default async function Dashboard() {
             <p className="mb-4">
               清掃業務の記録を管理します。アパートごとの清掃記録の登録や確認ができます。
             </p>
-            <Link href="/cleaning-records">
+            <Link href="/dashboard/cleaning">
               <Button className="w-full">清掃記録一覧へ</Button>
             </Link>
           </CardContent>

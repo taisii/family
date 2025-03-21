@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
+import { prisma } from "./lib/prisma";
 
 export const {
   handlers: { GET, POST },
@@ -28,6 +29,32 @@ export const {
       // Send properties to the client, like an access_token from a provider
       session.accessToken = token.accessToken as string;
       return session;
+    },
+    async signIn({ user, account }) {
+      if (account?.provider === "google" && user.email) {
+        try {
+          // ユーザーがデータベースに存在するか確認
+          const existingUser = await prisma.user.findUnique({
+            where: { googleId: user.email },
+          });
+
+          // ユーザーが存在しない場合は作成
+          if (!existingUser) {
+            console.log(`新規ユーザーを作成します: ${user.email}`);
+            await prisma.user.create({
+              data: {
+                googleId: user.email,
+                role: "USER", // デフォルトロール
+              },
+            });
+            console.log(`ユーザー作成成功: ${user.email}`);
+          }
+        } catch (error) {
+          console.error("ユーザー作成中にエラーが発生しました:", error);
+          // エラーが発生してもサインインは許可する
+        }
+      }
+      return true; // サインインを許可
     },
   },
   pages: {

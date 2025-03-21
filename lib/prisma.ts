@@ -16,27 +16,25 @@ const prismaClientSingleton = () => {
   });
 };
 
-// 開発環境では毎回新しいPrismaClientを作成しないように、
-// グローバル変数にキャッシュする（開発時のホットリロード対策）
-export const prisma = global.prisma ?? prismaClientSingleton();
+// グローバル変数にキャッシュしてホットリロード時の複数接続を防止
+export const prisma = globalThis.prisma ?? prismaClientSingleton();
 
+// 開発環境のみグローバル変数にキャッシュ
 if (process.env.NODE_ENV !== "production") {
-  global.prisma = prisma;
+  globalThis.prisma = prisma;
 
   // 開発環境でのデバッグ用：接続が確立されていることを確認
-  prisma
-    .$connect()
-    .then(() =>
-      console.log("✅ Prisma: Database connection established successfully")
-    )
-    .catch((e: Error) =>
-      console.error("❌ Prisma: Failed to connect to database", e)
-    );
-}
+  const connectDB = async () => {
+    try {
+      await prisma.$connect();
+      console.log("✅ Prisma: Database connection established successfully");
+    } catch (e) {
+      console.error("❌ Prisma: Failed to connect to database", e);
+    }
+  };
 
-// アプリケーション終了時に適切に接続を閉じるためのハンドラ
-process.on("beforeExit", async () => {
-  await prisma.$disconnect();
-});
+  // 接続を試行
+  connectDB();
+}
 
 export default prisma;
