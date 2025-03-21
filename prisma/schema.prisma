@@ -1,0 +1,99 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "darwin"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int              @id @default(autoincrement())
+  googleId        String           @unique
+  role            String
+  cleaningRecords CleaningRecord[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model Apartment {
+  id              Int              @id @default(autoincrement())
+  name            String
+  clientId        Int              @map("client_id")
+  client          Client           @relation(fields: [clientId], references: [id])
+  cleaningRecords CleaningRecord[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([clientId])
+}
+
+model Client {
+  id              Int              @id @default(autoincrement())
+  name            String
+  apartments      Apartment[]
+  cleaningRecords CleaningRecord[]
+  invoices        Invoice[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model CleaningRecord {
+  id           Int           @id @default(autoincrement())
+  apartmentId  Int           @map("apartment_id")
+  clientId     Int           @map("client_id")
+  userId       Int           @map("user_id")
+  cleaningDate DateTime
+  unitPrice    Int
+  amount       Int
+  apartment    Apartment     @relation(fields: [apartmentId], references: [id])
+  client       Client        @relation(fields: [clientId], references: [id])
+  user         User          @relation(fields: [userId], references: [id])
+  invoiceItems InvoiceItem[]
+  isCancelled  Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([apartmentId])
+  @@index([clientId])
+  @@index([userId])
+}
+
+model Invoice {
+  id           Int           @id @default(autoincrement())
+  clientId     Int           @map("client_id")
+  issueDate    DateTime      @default(now())
+  billingMonth String
+  totalAmount  Int
+  client       Client        @relation(fields: [clientId], references: [id])
+  invoiceItems InvoiceItem[]
+  memo         String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([clientId])
+}
+
+model InvoiceItem {
+  id               Int            @id @default(autoincrement())
+  invoiceId        Int            @map("invoice_id")
+  cleaningRecordId Int            @map("cleaning_record_id")
+  description      String?
+  unitPrice        Int
+  amount           Int
+  invoice          Invoice        @relation(fields: [invoiceId], references: [id])
+  cleaningRecord   CleaningRecord @relation(fields: [cleaningRecordId], references: [id])
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([invoiceId, cleaningRecordId])
+  @@index([invoiceId])
+  @@index([cleaningRecordId])
+}
