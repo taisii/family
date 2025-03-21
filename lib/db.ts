@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Apartment, CleaningRecord, Invoice } from "./types";
+// Lintエラー回避のため、コメントアウトされているコード内でのみ使用する場合はインポートもコメントアウトします
+// import { edgeConfig } from "./edge-config";
 
-// モックデータ（Vercel KVが使えるようになったら削除）
+// モックデータ（Vercel Edge Configが使えるようになったら削除）
 const mockApartments: Apartment[] = [
   {
     id: "1",
@@ -94,11 +96,16 @@ const mockInvoices: Invoice[] = [
 
 // アパート関連の関数
 export async function getApartments() {
-  // KV部分をコメントアウト
-  /*
+  // Edge Configを使用する部分
+  /* 
   try {
-    const apartments = await kv.get("apartments");
-    return apartments || [];
+    const apartments = await edgeConfig.get('apartments');
+    if (!apartments) {
+      return [];
+    }
+    
+    // 日付の変換処理
+    return apartments;
   } catch (error) {
     console.error("Failed to fetch apartments:", error);
     return [];
@@ -139,7 +146,8 @@ export async function saveApartment(apartment: any) {
       apartments.push(apartment);
     }
 
-    await kv.set("apartments", apartments);
+    // Edge Configに保存
+    await edgeConfig.set('apartments', apartments);
     return apartment;
   } catch (error) {
     console.error("Failed to save apartment:", error);
@@ -156,8 +164,16 @@ export async function saveApartment(apartment: any) {
 export async function getCleaningRecords() {
   /*
   try {
-    const records = await kv.get("cleaningRecords");
-    return records || [];
+    const records = await edgeConfig.get('cleaningRecords');
+    if (!records) {
+      return [];
+    }
+    
+    // 日付の変換処理
+    return records.map((record: any) => ({
+      ...record,
+      date: new Date(record.date)
+    }));
   } catch (error) {
     console.error("Failed to fetch cleaning records:", error);
     return [];
@@ -196,7 +212,8 @@ export async function saveCleaningRecord(record: any) {
       records.push(record);
     }
 
-    await kv.set("cleaningRecords", records);
+    // Edge Configに保存
+    await edgeConfig.set('cleaningRecords', records);
     return record;
   } catch (error) {
     console.error("Failed to save cleaning record:", error);
@@ -213,8 +230,16 @@ export async function saveCleaningRecord(record: any) {
 export async function getInvoices() {
   /*
   try {
-    const invoices = await kv.get("invoices");
-    return invoices || [];
+    const invoices = await edgeConfig.get('invoices');
+    if (!invoices) {
+      return [];
+    }
+    
+    // 日付の変換処理
+    return invoices.map((invoice: any) => ({
+      ...invoice,
+      issueDate: new Date(invoice.issueDate)
+    }));
   } catch (error) {
     console.error("Failed to fetch invoices:", error);
     return [];
@@ -253,7 +278,8 @@ export async function saveInvoice(invoice: any) {
       invoices.push(invoice);
     }
 
-    await kv.set("invoices", invoices);
+    // Edge Configに保存
+    await edgeConfig.set('invoices', invoices);
     return invoice;
   } catch (error) {
     console.error("Failed to save invoice:", error);

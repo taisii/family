@@ -9,7 +9,8 @@ export async function GET() {
     // デプロイ時は実行せずにメッセージだけ返す
     return NextResponse.json({
       success: true,
-      message: "モックモード: Vercel KV設定後に実際のシード処理が実行されます",
+      message:
+        "モックモード: Vercel Edge Config設定後に実際のシード処理が実行されます",
     });
   } catch (error) {
     console.error("Error in seed API:", error);
