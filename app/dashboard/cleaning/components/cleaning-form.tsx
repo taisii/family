@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -48,7 +48,6 @@ type CleaningFormProps = {
 const formSchema = z.object({
   date: z.string().min(1, { message: "日付は必須です" }),
   apartmentId: z.string().min(1, { message: "アパートは必須です" }),
-  clientId: z.string().min(1, { message: "クライアントは必須です" }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -61,38 +60,68 @@ export function CleaningForm({
   clients,
 }: CleaningFormProps) {
   const isEditing = !!record;
+  const [selectedClientName, setSelectedClientName] = useState<string>("");
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       date: dayjs().format("YYYY-MM-DD"),
       apartmentId: "",
-      clientId: "",
     },
   });
+
+  const updateClientName = (apartmentId: string) => {
+    if (!apartmentId) {
+      setSelectedClientName("");
+      return;
+    }
+
+    const selectedApartment = apartments.find(
+      (apt) => apt.id.toString() === apartmentId
+    );
+
+    if (selectedApartment) {
+      const client = clients.find((c) => c.id === selectedApartment.clientId);
+      setSelectedClientName(client?.name || "不明なクライアント");
+    } else {
+      setSelectedClientName("");
+    }
+  };
+
+  useEffect(() => {
+    const subscription = form.watch((value, { name }) => {
+      if (name === "apartmentId" && value.apartmentId) {
+        updateClientName(value.apartmentId);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [form, apartments, clients]);
 
   useEffect(() => {
     if (record) {
       form.reset({
         date: dayjs(record.cleaningDate).format("YYYY-MM-DD"),
         apartmentId: record.apartmentId ? record.apartmentId.toString() : "",
-        clientId: record.clientId ? record.clientId.toString() : "",
       });
+
+      if (record.apartmentId) {
+        updateClientName(record.apartmentId.toString());
+      }
     } else {
       form.reset({
         date: dayjs().format("YYYY-MM-DD"),
         apartmentId: "",
-        clientId: "",
       });
+      setSelectedClientName("");
     }
-  }, [record, form]);
+  }, [record, form, apartments, clients]);
 
   const onSubmit = async (values: FormValues) => {
     try {
       const formData = {
         date: new Date(values.date),
         apartmentId: parseInt(values.apartmentId),
-        clientId: parseInt(values.clientId),
       };
 
       if (isEditing && record) {
@@ -149,7 +178,10 @@ export function CleaningForm({
                 <FormItem>
                   <FormLabel>アパート</FormLabel>
                   <Select
-                    onValueChange={field.onChange}
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      updateClientName(value);
+                    }}
                     defaultValue={field.value}
                     value={field.value}
                   >
@@ -174,37 +206,12 @@ export function CleaningForm({
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="clientId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>クライアント</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                    value={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="クライアントを選択" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {clients.map((client) => (
-                        <SelectItem
-                          key={client.id}
-                          value={client.id.toString()}
-                        >
-                          {client.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {selectedClientName && (
+              <div className="rounded-md border p-3 bg-muted/50">
+                <div className="text-sm font-medium">クライアント</div>
+                <div className="mt-1">{selectedClientName}</div>
+              </div>
+            )}
 
             <div className="flex justify-end space-x-2 pt-4">
               <Button type="button" variant="outline" onClick={onClose}>

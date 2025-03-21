@@ -8,21 +8,34 @@ import { auth } from "@/auth";
 export async function createCleaningRecord(data: {
   date: Date;
   apartmentId: number;
-  clientId: number;
+  clientId?: number; // オプションに変更
 }) {
   try {
     // getUserData関数を使ってユーザーを取得（必要なら作成）
     const user = await getUserData();
 
-    // クライアントIDとアパートメントIDが指定されていない場合は例外を投げる
-    if (!data.clientId || !data.apartmentId) {
-      throw new Error("クライアントとアパートメントは必須です");
+    // アパートメントIDが指定されていない場合は例外を投げる
+    if (!data.apartmentId) {
+      throw new Error("アパートメントは必須です");
     }
+
+    // アパートメント情報からクライアントIDを取得
+    const apartment = await prisma.apartment.findUnique({
+      where: { id: data.apartmentId },
+      include: { client: true },
+    });
+
+    if (!apartment) {
+      throw new Error("指定されたアパートメントが見つかりません");
+    }
+
+    // クライアントIDをアパートメントから取得
+    const clientId = apartment.clientId;
 
     await prisma.cleaningRecord.create({
       data: {
         apartmentId: data.apartmentId,
-        clientId: data.clientId,
+        clientId: clientId,
         userId: user.id,
         cleaningDate: data.date,
         unitPrice: 0, // デフォルト値
@@ -45,7 +58,7 @@ export async function updateCleaningRecord(
   data: {
     date: Date;
     apartmentId: number;
-    clientId: number;
+    clientId?: number; // オプションに変更
   }
 ) {
   try {
@@ -60,17 +73,30 @@ export async function updateCleaningRecord(
       throw new Error("清掃記録が見つからないか、アクセス権限がありません");
     }
 
-    // クライアントIDとアパートメントIDが指定されていない場合は例外を投げる
-    if (!data.clientId || !data.apartmentId) {
-      throw new Error("クライアントとアパートメントは必須です");
+    // アパートメントIDが指定されていない場合は例外を投げる
+    if (!data.apartmentId) {
+      throw new Error("アパートメントは必須です");
     }
+
+    // アパートメント情報からクライアントIDを取得
+    const apartment = await prisma.apartment.findUnique({
+      where: { id: data.apartmentId },
+      include: { client: true },
+    });
+
+    if (!apartment) {
+      throw new Error("指定されたアパートメントが見つかりません");
+    }
+
+    // クライアントIDをアパートメントから取得
+    const clientId = apartment.clientId;
 
     await prisma.cleaningRecord.update({
       where: { id },
       data: {
         cleaningDate: data.date,
         apartmentId: data.apartmentId,
-        clientId: data.clientId,
+        clientId: clientId,
       },
     });
 
