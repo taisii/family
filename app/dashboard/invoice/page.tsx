@@ -3,17 +3,17 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useInvoiceData } from "./hooks/useInvoiceData";
-import InvoiceList from "./components/invoice-list";
+import { InvoiceList } from "./components/invoice-list";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { LoadingState, ErrorState } from "./components/loading-state";
 
-// インボイスコンテンツコンポーネント
-function InvoiceContent() {
-  const { loading, error, invoices, refreshData } = useInvoiceData();
-
-  // ヘッダー部分
-  const Header = () => (
+/**
+ * ヘッダーコンポーネント
+ * タイトルとアクションボタンを表示
+ */
+function InvoiceHeader() {
+  return (
     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
       <div>
         <h1 className="text-3xl font-bold">請求書管理</h1>
@@ -36,37 +36,43 @@ function InvoiceContent() {
       </div>
     </div>
   );
+}
 
-  // コンテンツ部分
-  const Content = () => {
-    // エラー状態
-    if (error) return <ErrorState error={error} onRetry={refreshData} />;
+/**
+ * 請求書一覧ページのメインコンポーネント
+ */
+export default function InvoicesPage() {
+  const { loading, error, invoices, refreshData } = useInvoiceData();
 
-    // 初回ロード中
-    if (loading) return <LoadingState message="請求書データを読み込み中..." />;
-
-    // データ表示
+  // エラー状態
+  if (error) {
     return (
+      <div className="container mx-auto px-4 py-8">
+        <InvoiceHeader />
+        <ErrorState error={error} onRetry={refreshData} />
+      </div>
+    );
+  }
+
+  // ロード中
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <InvoiceHeader />
+        <LoadingState message="請求書データを読み込み中..." />
+      </div>
+    );
+  }
+
+  // データ表示
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <InvoiceHeader />
       <Suspense fallback={<LoadingState />}>
         <div className="bg-white rounded-lg shadow-sm">
           <InvoiceList invoices={invoices} />
         </div>
       </Suspense>
-    );
-  };
-
-  return (
-    <>
-      <Header />
-      <Content />
-    </>
-  );
-}
-
-export default function InvoicesPage() {
-  return (
-    <div className="container mx-auto px-4 py-8">
-      <InvoiceContent />
     </div>
   );
 }
