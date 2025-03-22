@@ -49,11 +49,17 @@ export const {
             });
             console.log(`ユーザー作成成功: ${user.email}`);
           }
+
+          // 認証成功、ログインを許可
+          return true;
         } catch (error) {
           console.error("ユーザー作成中にエラーが発生しました:", error);
-          // エラーが発生してもサインインは許可する
+          // データベースエラーが発生した場合、ログインを拒否
+          return false;
         }
       }
+
+      // Googleプロバイダー以外、またはメールがない場合はログインを拒否
       return false;
     },
   },
