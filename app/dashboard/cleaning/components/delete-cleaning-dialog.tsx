@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { deleteCleaningRecord } from "../actions";
 import { toast } from "sonner";
+import { useCleaningOperations } from "./cleaning-operations-provider";
 
 type DeleteCleaningDialogProps = {
   isOpen: boolean;
@@ -24,12 +25,21 @@ export function DeleteCleaningDialog({
   onClose,
   record,
 }: DeleteCleaningDialogProps) {
+  const { startLoading, triggerRefresh } = useCleaningOperations();
+
   const handleDelete = async () => {
     try {
+      // ダイアログを閉じる
+      onClose();
+
+      // 削除処理開始時にローディング表示
+      startLoading();
+
       const result = await deleteCleaningRecord(record.id);
       if (result.success) {
         toast.success("清掃記録を削除しました");
-        onClose();
+        // データを再取得
+        triggerRefresh();
       } else {
         toast.error(result.error || "削除に失敗しました");
       }

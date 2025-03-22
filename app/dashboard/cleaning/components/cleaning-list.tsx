@@ -12,7 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { CleaningForm } from "./cleaning-form";
 import { DeleteCleaningDialog } from "./delete-cleaning-dialog";
 
@@ -32,22 +32,17 @@ export function CleaningList({
   apartments,
   clients,
 }: CleaningListProps) {
-  const [isAddFormOpen, setIsAddFormOpen] = useState(false);
   const [selectedRecord, setSelectedRecord] =
     useState<CleaningRecordWithDetails | null>(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [recordToDelete, setRecordToDelete] = useState<CleaningRecord | null>(
     null
   );
 
-  const handleAddClick = () => {
-    setIsAddFormOpen(true);
-    setSelectedRecord(null);
-  };
-
   const handleEditClick = (record: CleaningRecordWithDetails) => {
     setSelectedRecord(record);
-    setIsAddFormOpen(true);
+    setIsFormOpen(true);
   };
 
   const handleDeleteClick = (record: CleaningRecord) => {
@@ -56,26 +51,23 @@ export function CleaningList({
   };
 
   const handleCloseForm = () => {
-    setIsAddFormOpen(false);
+    setIsFormOpen(false);
     setSelectedRecord(null);
   };
 
   return (
-    <div>
-      <div className="mb-4 flex justify-end">
-        <Button onClick={handleAddClick}>
-          <PlusCircle className="mr-2 h-4 w-4" /> 清掃記録を追加
-        </Button>
-      </div>
-
+    <div className="overflow-auto">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>ID</TableHead>
+            {/* ID列はモバイルでは非表示 */}
+            <TableHead className="hidden md:table-cell">ID</TableHead>
             <TableHead>日付</TableHead>
             <TableHead>アパート</TableHead>
-            <TableHead>クライアント</TableHead>
-            <TableHead>作成日</TableHead>
+            {/* クライアント列はモバイルでは非表示 */}
+            <TableHead className="hidden md:table-cell">クライアント</TableHead>
+            {/* 作成日列はモバイルでは非表示 */}
+            <TableHead className="hidden md:table-cell">作成日</TableHead>
             <TableHead className="text-right">アクション</TableHead>
           </TableRow>
         </TableHeader>
@@ -89,13 +81,20 @@ export function CleaningList({
           ) : (
             cleaningRecords.map((record) => (
               <TableRow key={record.id}>
-                <TableCell>{record.id}</TableCell>
+                {/* ID列はモバイルでは非表示 */}
+                <TableCell className="hidden md:table-cell">
+                  {record.id}
+                </TableCell>
                 <TableCell>
                   {dayjs(record.cleaningDate).format("YYYY/MM/DD")}
                 </TableCell>
                 <TableCell>{record.apartment?.name || "-"}</TableCell>
-                <TableCell>{record.client?.name || "-"}</TableCell>
-                <TableCell>
+                {/* クライアント列はモバイルでは非表示 */}
+                <TableCell className="hidden md:table-cell">
+                  {record.client?.name || "-"}
+                </TableCell>
+                {/* 作成日列はモバイルでは非表示 */}
+                <TableCell className="hidden md:table-cell">
                   {dayjs(record.createdAt).format("YYYY/MM/DD")}
                 </TableCell>
                 <TableCell className="text-right">
@@ -122,9 +121,9 @@ export function CleaningList({
         </TableBody>
       </Table>
 
-      {isAddFormOpen && (
+      {isFormOpen && (
         <CleaningForm
-          isOpen={isAddFormOpen}
+          isOpen={isFormOpen}
           onClose={handleCloseForm}
           record={selectedRecord}
           apartments={apartments}

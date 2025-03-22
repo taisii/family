@@ -205,3 +205,51 @@ export async function getAllCleaningData() {
     clients,
   };
 }
+
+// クライアントコンポーネントから呼び出せるアクション
+export async function fetchCleaningRecordsAction() {
+  try {
+    const user = await getUserData();
+    const cleaningRecords = await getCleaningRecords(user.id);
+    return { success: true, data: cleaningRecords };
+  } catch (error) {
+    console.error("Error fetching cleaning records:", error);
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "清掃記録の取得に失敗しました",
+    };
+  }
+}
+
+export async function fetchApartmentsAction() {
+  try {
+    const apartments = await getApartments();
+    return { success: true, data: apartments };
+  } catch (error) {
+    console.error("Error fetching apartments:", error);
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "アパートデータの取得に失敗しました",
+    };
+  }
+}
+
+export async function fetchClientsAction() {
+  try {
+    const clients = await getClients();
+    return { success: true, data: clients };
+  } catch (error) {
+    console.error("Error fetching clients:", error);
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "クライアントデータの取得に失敗しました",
+    };
+  }
+}

@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/select";
 import { createCleaningRecord, updateCleaningRecord } from "../actions";
 import { toast } from "sonner";
+import { useCleaningOperations } from "./cleaning-operations-provider";
 
 type CleaningRecordWithDetails = CleaningRecord & {
   apartment?: Apartment | null;
@@ -61,6 +62,7 @@ export function CleaningForm({
 }: CleaningFormProps) {
   const isEditing = !!record;
   const [selectedClientName, setSelectedClientName] = useState<string>("");
+  const { startLoading, triggerRefresh } = useCleaningOperations();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -119,6 +121,12 @@ export function CleaningForm({
 
   const onSubmit = async (values: FormValues) => {
     try {
+      // フォームを閉じる
+      onClose();
+
+      // 処理開始時にローディング表示
+      startLoading();
+
       const formData = {
         date: new Date(values.date),
         apartmentId: parseInt(values.apartmentId),
@@ -128,7 +136,8 @@ export function CleaningForm({
         const result = await updateCleaningRecord(record.id, formData);
         if (result.success) {
           toast.success("清掃記録を更新しました");
-          onClose();
+          // データを再取得
+          triggerRefresh();
         } else {
           toast.error(result.error || "更新に失敗しました");
         }
@@ -136,7 +145,8 @@ export function CleaningForm({
         const result = await createCleaningRecord(formData);
         if (result.success) {
           toast.success("清掃記録を追加しました");
-          onClose();
+          // データを再取得
+          triggerRefresh();
         } else {
           toast.error(result.error || "作成に失敗しました");
         }

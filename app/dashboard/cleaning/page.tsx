@@ -1,40 +1,64 @@
+"use client";
+
+import { Suspense } from "react";
 import { CleaningList } from "./components/cleaning-list";
-import { getAllCleaningData } from "./actions";
-import { ErrorDisplay } from "./components/error-display";
+import { AddCleaningButton } from "./components/add-cleaning-button";
+import { CleaningOperationsProvider } from "./components/cleaning-operations-provider";
+import { LoadingState, ErrorState } from "./components/loading-state";
+import { useCleaningData } from "./hooks/useCleaningData";
 
-export default async function CleaningPage() {
-  try {
-    // サーバーアクションでデータを取得
-    const { cleaningRecords, apartments, clients } = await getAllCleaningData();
+// データ表示用コンポーネント
+function CleaningContent() {
+  const { loading, error, cleaningRecords, apartments, clients } =
+    useCleaningData();
 
+  // ヘッダー部分
+  const Header = () => (
+    <div className="flex justify-between items-center mb-8">
+      <div>
+        <h1 className="text-3xl font-bold">清掃記録</h1>
+        <p className="text-muted-foreground">
+          清掃記録を管理し、追加・編集・削除できます。
+        </p>
+      </div>
+      <AddCleaningButton apartments={apartments} clients={clients} />
+    </div>
+  );
+
+  // データ表示部分
+  const Content = () => {
+    // エラー状態
+    if (error) return <ErrorState error={error} />;
+
+    // 初回ロード中
+    if (loading) return <LoadingState message="データを読み込み中..." />;
+
+    // データ表示
     return (
-      <div className="container p-6">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold">清掃記録</h1>
-          <p className="text-muted-foreground">
-            清掃記録を管理し、追加・編集・削除できます。
-          </p>
-        </div>
-
+      <Suspense fallback={<LoadingState />}>
         <CleaningList
           cleaningRecords={cleaningRecords}
           apartments={apartments}
           clients={clients}
         />
-      </div>
+      </Suspense>
     );
-  } catch (error: unknown) {
-    // エラーメッセージに基づいてユーザーフレンドリーなメッセージを表示
-    const errorMessage =
-      error instanceof Error
-        ? error.message
-        : "データの読み込み中にエラーが発生しました";
-    const isAuthError =
-      errorMessage.includes("認証されていません") ||
-      errorMessage.includes("ユーザーデータが見つかりません");
+  };
 
-    return (
-      <ErrorDisplay errorMessage={errorMessage} isAuthError={isAuthError} />
-    );
-  }
+  return (
+    <>
+      <Header />
+      <Content />
+    </>
+  );
+}
+
+export default function CleaningPage() {
+  return (
+    <div className="container p-6">
+      <CleaningOperationsProvider>
+        <CleaningContent />
+      </CleaningOperationsProvider>
+    </div>
+  );
 }
