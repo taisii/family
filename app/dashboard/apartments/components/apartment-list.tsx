@@ -24,7 +24,6 @@ type ApartmentListProps = {
 
 export function ApartmentList({ apartments, clients }: ApartmentListProps) {
   const [isAddFormOpen, setIsAddFormOpen] = useState(false);
-  const [isFormSubmitting, setIsFormSubmitting] = useState(false);
   const [selectedApartment, setSelectedApartment] =
     useState<ApartmentWithClient | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -33,13 +32,13 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
   );
 
   const handleEditClick = (apartment: ApartmentWithClient) => {
-    if (isFormSubmitting || isAddFormOpen) return;
+    if (isAddFormOpen) return;
     setSelectedApartment(apartment);
     setIsAddFormOpen(true);
   };
 
   const handleDeleteClick = (apartment: Apartment) => {
-    if (isFormSubmitting || isDeleteDialogOpen) return;
+    if (isDeleteDialogOpen) return;
     setApartmentToDelete(apartment);
     setIsDeleteDialogOpen(true);
   };
@@ -47,7 +46,6 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
   const handleCloseForm = useCallback(() => {
     setIsAddFormOpen(false);
     setSelectedApartment(null);
-    setIsFormSubmitting(false);
   }, []);
 
   return (
@@ -96,7 +94,7 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleEditClick(apartment)}
-                        disabled={isAddFormOpen || isFormSubmitting}
+                        disabled={isAddFormOpen}
                         className="h-8 w-8"
                       >
                         <Pencil className="h-4 w-4" />
@@ -105,7 +103,7 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleDeleteClick(apartment)}
-                        disabled={isDeleteDialogOpen || isFormSubmitting}
+                        disabled={isDeleteDialogOpen}
                         className="h-8 w-8"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -125,7 +123,6 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
           onClose={handleCloseForm}
           clients={clients}
           apartment={selectedApartment}
-          onSubmitting={setIsFormSubmitting}
         />
       )}
 

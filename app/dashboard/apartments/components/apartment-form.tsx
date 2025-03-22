@@ -31,15 +31,14 @@ import {
 import { createApartment, updateApartment } from "../actions";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-
-type ApartmentWithClient = Apartment & { client: Client };
+import { useRouter } from "next/navigation";
+import { useApartmentOperations } from "./apartment-operations-provider";
 
 type ApartmentFormProps = {
   isOpen: boolean;
   onClose: () => void;
-  apartment?: ApartmentWithClient | null;
   clients: Client[];
-  onSubmitting?: (isSubmitting: boolean) => void;
+  apartment: (Apartment & { client: Client }) | null;
 };
 
 const formSchema = z.object({
@@ -52,17 +51,14 @@ type FormValues = z.infer<typeof formSchema>;
 export function ApartmentForm({
   isOpen,
   onClose,
-  apartment,
   clients,
-  onSubmitting,
+  apartment,
 }: ApartmentFormProps) {
+  const router = useRouter();
+  const { startLoading, stopLoading, triggerRefresh } =
+    useApartmentOperations();
   const isEditing = !!apartment;
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Notify parent component about submission state
-  useEffect(() => {
-    onSubmitting?.(isSubmitting);
-  }, [isSubmitting, onSubmitting]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -90,27 +86,50 @@ export function ApartmentForm({
     if (isSubmitting) return;
 
     setIsSubmitting(true);
+
     try {
+      // ダイアログを閉じてローディング状態を開始
+      onClose();
+      startLoading();
+
       if (isEditing && apartment) {
+        // 非同期処理を実行
         await updateApartment({
           id: apartment.id,
           name: values.name,
           clientId: parseInt(values.clientId),
         });
+
         toast.success("アパートを更新しました");
       } else {
+        // 非同期処理を実行
         await createApartment({
           name: values.name,
           clientId: parseInt(values.clientId),
         });
+
         toast.success("アパートを追加しました");
       }
-      onClose();
+
+      // データをリフレッシュして最新の状態にする
+      router.refresh();
+
+      // リフレッシュをトリガーしてデータ再取得を開始
+      console.log("Apartment form: triggering data refresh");
+      triggerRefresh();
+
+      // setSubmittingはここで即時解除
+      setIsSubmitting(false);
+
+      // 注意: stopLoadingは呼び出さない
+      // ページコンポーネント側でデータ取得完了後に自動的に解除される
     } catch (error) {
       console.error("Error saving apartment:", error);
       toast.error("エラーが発生しました");
-    } finally {
+
+      // エラー時は両方の状態を解除
       setIsSubmitting(false);
+      stopLoading();
     }
   };
 

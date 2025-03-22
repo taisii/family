@@ -14,6 +14,8 @@ import {
 import { deleteApartment } from "../actions";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useApartmentOperations } from "./apartment-operations-provider";
 
 type DeleteApartmentDialogProps = {
   isOpen: boolean;
@@ -26,19 +28,44 @@ export function DeleteApartmentDialog({
   onClose,
   apartment,
 }: DeleteApartmentDialogProps) {
+  const router = useRouter();
+  const { startLoading, stopLoading, triggerRefresh } =
+    useApartmentOperations();
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
     try {
       setIsDeleting(true);
-      await deleteApartment(apartment.id);
-      toast.success("アパートを削除しました");
+
+      // ダイアログを閉じてローディング状態を開始
       onClose();
+      startLoading();
+
+      // 削除処理を実行
+      await deleteApartment(apartment.id);
+
+      // 処理完了後にトースト表示
+      toast.success("アパートを削除しました");
+
+      // データをリフレッシュして最新の状態にする
+      router.refresh();
+
+      // リフレッシュをトリガーしてデータ再取得を開始
+      console.log("Delete dialog: triggering data refresh");
+      triggerRefresh();
+
+      // isDeletingはここで即時解除
+      setIsDeleting(false);
+
+      // 注意: stopLoadingは呼び出さない
+      // ページコンポーネント側でデータ取得完了後に自動的に解除される
     } catch (error) {
       console.error("Error deleting apartment:", error);
       toast.error("エラーが発生しました");
-    } finally {
+
+      // エラー時は両方の状態を解除
       setIsDeleting(false);
+      stopLoading();
     }
   };
 
