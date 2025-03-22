@@ -18,11 +18,11 @@ export default async function Dashboard() {
   }
 
   return (
-    <div className="container mx-auto py-10">
+    <div className="container mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold mb-8">アパート清掃業務管理システム</h1>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Card>
+        <Card className="max-w-sm mx-auto w-full">
           <CardHeader>
             <CardTitle>アパート管理</CardTitle>
             <CardDescription>アパート情報の登録・編集</CardDescription>
@@ -37,7 +37,7 @@ export default async function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="max-w-sm mx-auto w-full">
           <CardHeader>
             <CardTitle>清掃記録</CardTitle>
             <CardDescription>清掃業務の記録管理</CardDescription>
@@ -52,7 +52,7 @@ export default async function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="max-w-sm mx-auto w-full">
           <CardHeader>
             <CardTitle>請求書管理</CardTitle>
             <CardDescription>請求書の作成・確認</CardDescription>
@@ -68,7 +68,7 @@ export default async function Dashboard() {
         </Card>
       </div>
 
-      <div className="mt-10">
+      <div className="mt-10 max-w-4xl mx-auto">
         <Card>
           <CardHeader>
             <CardTitle>最近の活動</CardTitle>

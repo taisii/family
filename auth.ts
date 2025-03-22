@@ -54,7 +54,7 @@ export const {
           // エラーが発生してもサインインは許可する
         }
       }
-      return true; // サインインを許可
+      return false;
     },
   },
   pages: {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Apartment, Client } from "@prisma/client";
 import {
   Table,
@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { ApartmentForm } from "./apartment-form";
 import { DeleteApartmentDialog } from "./delete-apartment-dialog";
 
@@ -24,6 +24,7 @@ type ApartmentListProps = {
 
 export function ApartmentList({ apartments, clients }: ApartmentListProps) {
   const [isAddFormOpen, setIsAddFormOpen] = useState(false);
+  const [isFormSubmitting, setIsFormSubmitting] = useState(false);
   const [selectedApartment, setSelectedApartment] =
     useState<ApartmentWithClient | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -31,85 +32,92 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
     null
   );
 
-  const handleAddClick = () => {
-    setIsAddFormOpen(true);
-    setSelectedApartment(null);
-  };
-
   const handleEditClick = (apartment: ApartmentWithClient) => {
+    if (isFormSubmitting || isAddFormOpen) return;
     setSelectedApartment(apartment);
     setIsAddFormOpen(true);
   };
 
   const handleDeleteClick = (apartment: Apartment) => {
+    if (isFormSubmitting || isDeleteDialogOpen) return;
     setApartmentToDelete(apartment);
     setIsDeleteDialogOpen(true);
   };
 
-  const handleCloseForm = () => {
+  const handleCloseForm = useCallback(() => {
     setIsAddFormOpen(false);
     setSelectedApartment(null);
-  };
+    setIsFormSubmitting(false);
+  }, []);
 
   return (
-    <div>
-      <div className="mb-4 flex justify-end">
-        <Button onClick={handleAddClick}>
-          <PlusCircle className="mr-2 h-4 w-4" /> アパートを追加
-        </Button>
+    <div className="w-full overflow-hidden">
+      <div className="md:hidden mb-4 text-sm text-muted-foreground">
+        <p>※ スマホ画面では簡易表示になっています</p>
       </div>
-
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>ID</TableHead>
-            <TableHead>アパート名</TableHead>
-            <TableHead>クライアント</TableHead>
-            <TableHead>作成日</TableHead>
-            <TableHead>更新日</TableHead>
-            <TableHead className="text-right">アクション</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {apartments.length === 0 ? (
+      <div className="w-full overflow-x-auto">
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={6} className="text-center h-24">
-                アパートがありません
-              </TableCell>
+              <TableHead className="hidden md:table-cell">ID</TableHead>
+              <TableHead>アパート名</TableHead>
+              <TableHead>クライアント</TableHead>
+              <TableHead className="hidden md:table-cell">作成日</TableHead>
+              <TableHead className="hidden md:table-cell">更新日</TableHead>
+              <TableHead className="text-right">アクション</TableHead>
             </TableRow>
-          ) : (
-            apartments.map((apartment) => (
-              <TableRow key={apartment.id}>
-                <TableCell>{apartment.id}</TableCell>
-                <TableCell>{apartment.name}</TableCell>
-                <TableCell>{apartment.client.name}</TableCell>
-                <TableCell>
-                  {new Date(apartment.createdAt).toLocaleDateString()}
-                </TableCell>
-                <TableCell>
-                  {new Date(apartment.updatedAt).toLocaleDateString()}
-                </TableCell>
-                <TableCell className="text-right">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleEditClick(apartment)}
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleDeleteClick(apartment)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+          </TableHeader>
+          <TableBody>
+            {apartments.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center h-24">
+                  アパートがありません
                 </TableCell>
               </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
+            ) : (
+              apartments.map((apartment) => (
+                <TableRow key={apartment.id}>
+                  <TableCell className="hidden md:table-cell">
+                    {apartment.id}
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    {apartment.name}
+                  </TableCell>
+                  <TableCell>{apartment.client.name}</TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {new Date(apartment.createdAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {new Date(apartment.updatedAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleEditClick(apartment)}
+                        disabled={isAddFormOpen || isFormSubmitting}
+                        className="h-8 w-8"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDeleteClick(apartment)}
+                        disabled={isDeleteDialogOpen || isFormSubmitting}
+                        className="h-8 w-8"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
 
       {isAddFormOpen && (
         <ApartmentForm
@@ -117,6 +125,7 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
           onClose={handleCloseForm}
           clients={clients}
           apartment={selectedApartment}
+          onSubmitting={setIsFormSubmitting}
         />
       )}
 

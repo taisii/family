@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/select";
 import { createApartment, updateApartment } from "../actions";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 
 type ApartmentWithClient = Apartment & { client: Client };
 
@@ -38,6 +39,7 @@ type ApartmentFormProps = {
   onClose: () => void;
   apartment?: ApartmentWithClient | null;
   clients: Client[];
+  onSubmitting?: (isSubmitting: boolean) => void;
 };
 
 const formSchema = z.object({
@@ -52,8 +54,15 @@ export function ApartmentForm({
   onClose,
   apartment,
   clients,
+  onSubmitting,
 }: ApartmentFormProps) {
   const isEditing = !!apartment;
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Notify parent component about submission state
+  useEffect(() => {
+    onSubmitting?.(isSubmitting);
+  }, [isSubmitting, onSubmitting]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -78,6 +87,9 @@ export function ApartmentForm({
   }, [apartment, form]);
 
   const onSubmit = async (values: FormValues) => {
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
     try {
       if (isEditing && apartment) {
         await updateApartment({
@@ -97,12 +109,21 @@ export function ApartmentForm({
     } catch (error) {
       console.error("Error saving apartment:", error);
       toast.error("エラーが発生しました");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Prevent dialog from closing during submission
+  const handleOpenChange = (open: boolean) => {
+    if (!open && !isSubmitting) {
+      onClose();
     }
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-[425px] max-w-[95vw] p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle>
             {isEditing ? "アパートを編集" : "アパートを追加"}
@@ -117,7 +138,12 @@ export function ApartmentForm({
                 <FormItem>
                   <FormLabel>アパート名</FormLabel>
                   <FormControl>
-                    <Input placeholder="アパート名を入力" {...field} />
+                    <Input
+                      placeholder="アパート名を入力"
+                      {...field}
+                      disabled={isSubmitting}
+                      className="w-full"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -134,13 +160,14 @@ export function ApartmentForm({
                     onValueChange={field.onChange}
                     defaultValue={field.value}
                     value={field.value}
+                    disabled={isSubmitting}
                   >
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger className="w-full">
                         <SelectValue placeholder="クライアントを選択" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
+                    <SelectContent className="max-h-[40vh]">
                       {clients.map((client) => (
                         <SelectItem
                           key={client.id}
@@ -156,11 +183,32 @@ export function ApartmentForm({
               )}
             />
 
-            <div className="flex justify-end space-x-2 pt-4">
-              <Button type="button" variant="outline" onClick={onClose}>
+            <div className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                disabled={isSubmitting}
+                className="w-full sm:w-auto order-2 sm:order-1"
+              >
                 キャンセル
               </Button>
-              <Button type="submit">{isEditing ? "更新" : "追加"}</Button>
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full sm:w-auto order-1 sm:order-2"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {isEditing ? "更新中..." : "登録中..."}
+                  </>
+                ) : isEditing ? (
+                  "更新する"
+                ) : (
+                  "登録する"
+                )}
+              </Button>
             </div>
           </form>
         </Form>

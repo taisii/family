@@ -53,31 +53,31 @@ export default async function Home() {
               />
             </div>
           </CardContent>
-          <CardFooter className="flex justify-center gap-4">
+          <CardFooter className="flex flex-col sm:flex-row justify-center gap-4 w-full px-4">
             {session ? (
               <>
-                <Button asChild variant="default" className="px-8">
+                <Button asChild variant="default" className="w-full sm:w-auto">
                   <Link href="/dashboard">ダッシュボードへ進む</Link>
                 </Button>
-                <Button asChild variant="outline" className="px-8">
+                <Button asChild variant="outline" className="w-full sm:w-auto">
                   <Link href="/profile">プロフィールを表示</Link>
                 </Button>
               </>
             ) : (
-              <Button asChild className="px-8">
+              <Button asChild className="w-full sm:w-auto">
                 <Link href="/login">ログインする</Link>
               </Button>
             )}
           </CardFooter>
         </Card>
 
-        <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+        <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground px-4">
           <span>© {new Date().getFullYear()} アパート清掃業務管理システム</span>
-          <div className="h-4 w-px bg-border" />
+          <div className="h-4 w-px bg-border hidden sm:block" />
           <Link href="/privacy" className="hover:underline underline-offset-4">
             プライバシーポリシー
           </Link>
-          <div className="h-4 w-px bg-border" />
+          <div className="h-4 w-px bg-border hidden sm:block" />
           <Link href="/terms" className="hover:underline underline-offset-4">
             利用規約
           </Link>
