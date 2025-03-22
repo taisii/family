@@ -57,8 +57,6 @@ export function DeleteApartmentDialog({
       // isDeletingはここで即時解除
       setIsDeleting(false);
 
-      // 注意: stopLoadingは呼び出さない
-      // ページコンポーネント側でデータ取得完了後に自動的に解除される
     } catch (error) {
       console.error("Error deleting apartment:", error);
       toast.error("エラーが発生しました");

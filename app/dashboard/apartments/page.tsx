@@ -87,7 +87,8 @@ function ApartmentsContent() {
       console.log("Refresh triggered, isLoading:", isLoading);
       loadData(true); // 操作後のリロードでは、完了後に必ずstopLoadingを呼ぶ
     }
-  }, [refreshCounter]); // isLoadingは依存配列から削除し、refreshCounterのみを監視
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshCounter]);
 
   return (
     <>
