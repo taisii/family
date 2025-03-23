@@ -3,6 +3,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { InvoiceWithDetails } from "../types";
 import { formatCurrency, formatDate } from "../utils/formatters";
+import { Eye, Download } from "lucide-react";
+import dynamic from "next/dynamic";
+
+// PDF ダウンロードコンポーネントを動的インポート
+const InvoiceDirectDownload = dynamic(
+  () => import("./invoice-direct-download"),
+  {
+    ssr: false,
+    loading: () => (
+      <Button variant="outline" size="sm" disabled>
+        <Download className="h-4 w-4" />
+      </Button>
+    ),
+  }
+);
 
 interface InvoiceCardProps {
   invoice: InvoiceWithDetails;
@@ -22,11 +37,20 @@ export function InvoiceCard({ invoice }: InvoiceCardProps) {
               {formatDate(invoice.issueDate)}
             </p>
           </div>
-          <Link href={`/dashboard/invoice/${invoice.id}`}>
-            <Button variant="outline" size="sm">
-              表示
-            </Button>
-          </Link>
+          <div className="flex gap-2">
+            <Link href={`/dashboard/invoice/${invoice.id}`}>
+              <Button variant="outline" size="sm">
+                <Eye className="h-4 w-4 mr-1" />
+                表示
+              </Button>
+            </Link>
+            <InvoiceDirectDownload
+              invoice={invoice}
+              variant="outline"
+              size="sm"
+              iconOnly={true}
+            />
+          </div>
         </div>
         <div className="pt-2 border-t mt-2">
           <p className="mb-1">
