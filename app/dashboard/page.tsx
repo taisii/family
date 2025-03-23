@@ -61,7 +61,7 @@ export default async function Dashboard() {
             <p className="mb-4">
               清掃記録から請求書を作成します。過去の請求書の確認や再発行も可能です。
             </p>
-            <Link href="/invoices">
+            <Link href="/dashboard/invoice">
               <Button className="w-full">請求書管理へ</Button>
             </Link>
           </CardContent>
