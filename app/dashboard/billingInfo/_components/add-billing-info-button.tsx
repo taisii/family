@@ -11,7 +11,7 @@ import { BillingInfoForm } from "./billing-info-form";
  */
 export function AddBillingInfoButton() {
   const [isOpen, setIsOpen] = useState(false);
-  const { startLoading } = useBillingInfoOperations();
+  const { triggerRefresh } = useBillingInfoOperations();
 
   const handleOpen = () => {
     setIsOpen(true);
@@ -22,7 +22,8 @@ export function AddBillingInfoButton() {
   };
 
   const handleFormSubmit = () => {
-    startLoading();
+    // データ更新のトリガーを発火
+    triggerRefresh();
     handleClose();
   };
 

@@ -30,7 +30,7 @@ export function BillingInfoList({ billingInfos }: BillingInfoListProps) {
     useState<BillingInfo | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const { startLoading } = useBillingInfoOperations();
+  const { triggerRefresh } = useBillingInfoOperations();
 
   // 空の場合のUI
   if (billingInfos.length === 0) {
@@ -63,12 +63,12 @@ export function BillingInfoList({ billingInfos }: BillingInfoListProps) {
   };
 
   const handleFormSubmit = () => {
-    startLoading();
+    triggerRefresh();
     handleFormClose();
   };
 
   const handleDeleteConfirm = () => {
-    startLoading();
+    triggerRefresh();
     handleDeleteDialogClose();
   };
 
