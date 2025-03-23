@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { InvoiceWithDetails } from "../types";
-import { formatCurrency } from "../utils/formatters";
+import { formatBillingMonth, formatCurrency } from "../utils/formatters";
 import { formatDate } from "../utils/formatters";
 import { Eye, Download } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -54,7 +54,7 @@ export function InvoiceTable({ invoices }: InvoiceTableProps) {
           <TableRow key={invoice.id}>
             <TableCell>#{invoice.id}</TableCell>
             <TableCell>{invoice.client.name}</TableCell>
-            <TableCell>{invoice.billingMonth}</TableCell>
+            <TableCell>{formatBillingMonth(invoice.billingMonth)}</TableCell>
             <TableCell className="hidden sm:table-cell">
               {formatDate(invoice.issueDate)}
             </TableCell>

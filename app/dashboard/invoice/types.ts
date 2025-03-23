@@ -4,6 +4,7 @@ import {
   InvoiceItem,
   CleaningRecord,
   Apartment,
+  BillingInfo,
 } from "@prisma/client";
 
 /**
@@ -23,6 +24,7 @@ export type InvoiceItemWithDetails = InvoiceItem & {
 export type InvoiceWithDetails = Invoice & {
   client: Client;
   invoiceItems: InvoiceItemWithDetails[];
+  billingInfo?: BillingInfo;
 };
 
 /**

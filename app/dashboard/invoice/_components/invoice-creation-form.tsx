@@ -12,8 +12,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { useInvoiceCreation } from "../_hooks/use-invoice-creation";
 import { InvoiceFormBasicInfo } from "./invoice-form-basic-info";
+import { InvoiceFormBillingInfo } from "./invoice-form-billing-info";
+import { InvoiceFormStandardItems } from "./invoice-form-standard-items";
 import { CleaningRecordsTable } from "./cleaning-records-table";
 import { LoadingState } from "./loading-state";
+import { Separator } from "@/components/ui/separator";
 
 /**
  * 請求書作成フォームコンポーネント
@@ -29,9 +32,15 @@ export default function InvoiceCreationForm({
     cleaningRecords,
     selectedRecords,
     totalAmount,
+    billingInfos,
+    standardItems,
+    selectedStandardItems,
     onClientChange,
     onBillingMonthChange,
     handleRecordSelection,
+    addStandardItem,
+    removeStandardItem,
+    updateStandardItem,
     onSubmit,
   } = useInvoiceCreation();
 
@@ -46,6 +55,25 @@ export default function InvoiceCreationForm({
           onClientChange={onClientChange}
           onBillingMonthChange={onBillingMonthChange}
         />
+
+        <Separator className="my-6" />
+
+        {/* 請求元情報選択セクション */}
+        <InvoiceFormBillingInfo form={form} billingInfos={billingInfos} />
+
+        <Separator className="my-6" />
+
+        {/* 標準項目選択セクション */}
+        <InvoiceFormStandardItems
+          form={form}
+          standardItems={standardItems}
+          selectedStandardItems={selectedStandardItems}
+          addStandardItem={addStandardItem}
+          removeStandardItem={removeStandardItem}
+          updateStandardItem={updateStandardItem}
+        />
+
+        <Separator className="my-6" />
 
         {/* 請求対象の清掃記録セクション */}
         <FormField
@@ -77,18 +105,23 @@ export default function InvoiceCreationForm({
                   />
 
                   {/* バリデーションメッセージ */}
-                  {selectedRecords.length === 0 && (
-                    <FormMessage>
-                      少なくとも1つの清掃記録を選択してください
-                    </FormMessage>
-                  )}
+                  {selectedRecords.length === 0 &&
+                    selectedStandardItems.length === 0 && (
+                      <FormMessage>
+                        清掃記録か標準項目のいずれかを選択してください
+                      </FormMessage>
+                    )}
 
                   {/* 請求書作成ボタン */}
                   <div className="flex justify-end mt-6">
                     <Button
                       type="submit"
                       size="lg"
-                      disabled={isLoading || selectedRecords.length === 0}
+                      disabled={
+                        isLoading ||
+                        (selectedRecords.length === 0 &&
+                          selectedStandardItems.length === 0)
+                      }
                     >
                       {isLoading ? "処理中..." : "請求書を作成する"}
                     </Button>

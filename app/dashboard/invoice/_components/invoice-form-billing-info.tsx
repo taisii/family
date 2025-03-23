@@ -1,0 +1,72 @@
+import { BillingInfo } from "@prisma/client";
+import { UseFormReturn } from "react-hook-form";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { InvoiceFormValues } from "../_hooks/use-invoice-creation";
+
+interface InvoiceFormBillingInfoProps {
+  form: UseFormReturn<InvoiceFormValues>;
+  billingInfos: BillingInfo[];
+}
+
+/**
+ * 請求元情報選択コンポーネント
+ */
+export function InvoiceFormBillingInfo({
+  form,
+  billingInfos,
+}: InvoiceFormBillingInfoProps) {
+  return (
+    <div className="space-y-4">
+      <h3 className="text-lg font-medium">請求元情報</h3>
+
+      <FormField
+        control={form.control}
+        name="billingInfoId"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>請求元情報</FormLabel>
+            <Select
+              onValueChange={field.onChange}
+              defaultValue={field.value}
+              value={field.value}
+            >
+              <FormControl>
+                <SelectTrigger>
+                  <SelectValue placeholder="請求元情報を選択" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                {billingInfos.length > 0 ? (
+                  billingInfos.map((info) => (
+                    <SelectItem key={info.id} value={info.id.toString()}>
+                      {info.name}
+                      {info.isDefault && " (デフォルト)"}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="none" disabled>
+                    請求元情報が登録されていません
+                  </SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+    </div>
+  );
+}

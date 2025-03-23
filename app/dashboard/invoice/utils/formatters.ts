@@ -16,3 +16,12 @@ export function formatCurrency(amount: number): string {
     currency: "JPY",
   }).format(amount);
 }
+
+/**
+ * 請求月（YYYYMM形式）を「YYYY年MM月」形式にフォーマットする
+ */
+export function formatBillingMonth(billingMonth: string): string {
+  const year = billingMonth.substring(0, 4);
+  const month = billingMonth.substring(4, 6);
+  return `${year}年${month}月`;
+}

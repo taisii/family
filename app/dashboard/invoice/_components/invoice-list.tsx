@@ -36,9 +36,15 @@ export const InvoiceList = ({ invoices }: InvoiceListProps) => {
 
   // 現在のページに応じて表示するデータを更新
   useEffect(() => {
+    // 最新の請求書が上に来るようにソート
+    const sortedInvoices = [...invoices].sort((a, b) => {
+      // 作成日の降順で並べ替え
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
     const end = start + ITEMS_PER_PAGE;
-    setPaginatedInvoices(invoices.slice(start, end));
+    setPaginatedInvoices(sortedInvoices.slice(start, end));
   }, [currentPage, invoices]);
 
   // 請求書が存在しない場合のメッセージ
