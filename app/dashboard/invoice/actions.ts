@@ -87,6 +87,7 @@ export async function getInvoiceById(
       },
       include: {
         client: true,
+        billingInfo: true,
         invoiceItems: {
           include: {
             cleaningRecord: {
@@ -157,6 +158,13 @@ interface CreateInvoiceData {
   memo: string | null;
   cleaningRecordIds: number[];
   totalAmount: number;
+  billingInfoId?: number; // 請求元情報ID（オプション）
+  standardItems?: Array<{
+    id: number;
+    description: string;
+    unitPrice: number;
+    amount: number;
+  }>;
 }
 
 // 請求書作成アクション
@@ -178,6 +186,7 @@ export async function createInvoice(data: CreateInvoiceData) {
             issueDate: data.issueDate,
             totalAmount: data.totalAmount,
             memo: data.memo,
+            billingInfoId: data.billingInfoId, // 請求元情報IDを設定
           },
         });
 
@@ -193,7 +202,7 @@ export async function createInvoice(data: CreateInvoiceData) {
           },
         });
 
-        // 請求書アイテムを作成
+        // 請求書アイテムを作成 (清掃記録分)
         for (const record of cleaningRecords) {
           await tx.invoiceItem.create({
             data: {
@@ -205,6 +214,22 @@ export async function createInvoice(data: CreateInvoiceData) {
               amount: 1,
             },
           });
+        }
+
+        // 標準項目がある場合は追加
+        if (data.standardItems && data.standardItems.length > 0) {
+          for (const item of data.standardItems) {
+            await tx.invoiceItem.create({
+              data: {
+                invoiceId: invoice.id,
+                standardItemId: item.id,
+                itemType: "standard",
+                description: item.description,
+                unitPrice: item.unitPrice,
+                amount: item.amount,
+              },
+            });
+          }
         }
 
         // 作成した請求書の情報を返す（追加のクエリではなく作成済みのデータを使用）
@@ -354,4 +379,81 @@ export async function fetchUnbilledCleaningRecordsAction(
 
 export async function createInvoiceAction(data: CreateInvoiceData) {
   return await createInvoice(data);
+}
+
+// 利用可能な請求元情報一覧を取得
+export async function getBillingInfos() {
+  try {
+    // ユーザーデータを取得
+    const user = await getUserData();
+
+    const billingInfos = await prisma.billingInfo.findMany({
+      where: {
+        userId: user.id, // ユーザーIDでフィルタリング
+      },
+      orderBy: {
+        isDefault: "desc", // デフォルトを先頭に
+      },
+    });
+
+    return billingInfos;
+  } catch (error) {
+    console.error("Error fetching billing infos:", error);
+    throw new Error("請求元情報の取得中にエラーが発生しました");
+  }
+}
+
+// 請求元情報一覧取得アクション
+export async function fetchBillingInfosAction() {
+  try {
+    const billingInfos = await getBillingInfos();
+    return { success: true, data: billingInfos };
+  } catch (error) {
+    console.error("Error fetching billing infos:", error);
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "請求元情報の取得に失敗しました",
+    };
+  }
+}
+
+// StandardItemを取得するための関数
+export async function getStandardItems() {
+  try {
+    // ユーザーデータを取得
+    const user = await getUserData();
+
+    const standardItems = await prisma.standardItem.findMany({
+      where: {
+        userId: user.id, // ユーザーIDでフィルタリング
+      },
+      orderBy: [
+        { isActive: "desc" }, // アクティブなものを先頭に
+        { name: "asc" }, // 名前でソート
+      ],
+    });
+
+    return standardItems;
+  } catch (error) {
+    console.error("Error fetching standard items:", error);
+    throw new Error("標準項目の取得中にエラーが発生しました");
+  }
+}
+
+// StandardItem一覧取得アクション
+export async function fetchStandardItemsAction() {
+  try {
+    const standardItems = await getStandardItems();
+    return { success: true, data: standardItems };
+  } catch (error) {
+    console.error("Error fetching standard items:", error);
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "標準項目の取得に失敗しました",
+    };
+  }
 }
