@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { InvoiceFormValues } from "../hooks/use-invoice-creation";
+import { InvoiceFormValues } from "../_hooks/use-invoice-creation";
 
 interface InvoiceFormBasicInfoProps {
   form: UseFormReturn<InvoiceFormValues>;
