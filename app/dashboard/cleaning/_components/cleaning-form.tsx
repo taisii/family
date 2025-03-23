@@ -49,6 +49,7 @@ type CleaningFormProps = {
 const formSchema = z.object({
   date: z.string().min(1, { message: "日付は必須です" }),
   apartmentId: z.string().min(1, { message: "アパートは必須です" }),
+  amount: z.coerce.number().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -69,6 +70,7 @@ export function CleaningForm({
     defaultValues: {
       date: dayjs().format("YYYY-MM-DD"),
       apartmentId: "",
+      amount: undefined,
     },
   });
 
@@ -85,6 +87,9 @@ export function CleaningForm({
     if (selectedApartment) {
       const client = clients.find((c) => c.id === selectedApartment.clientId);
       setSelectedClientName(client?.name || "不明なクライアント");
+
+      // アパートメントのunitPriceを金額フィールドに設定
+      form.setValue("amount", selectedApartment.unitPrice);
     } else {
       setSelectedClientName("");
     }
@@ -105,6 +110,7 @@ export function CleaningForm({
       form.reset({
         date: dayjs(record.cleaningDate).format("YYYY-MM-DD"),
         apartmentId: record.apartmentId ? record.apartmentId.toString() : "",
+        amount: record.amount || undefined,
       });
 
       if (record.apartmentId) {
@@ -114,6 +120,7 @@ export function CleaningForm({
       form.reset({
         date: dayjs().format("YYYY-MM-DD"),
         apartmentId: "",
+        amount: undefined,
       });
       setSelectedClientName("");
     }
@@ -130,6 +137,8 @@ export function CleaningForm({
       const formData = {
         date: new Date(values.date),
         apartmentId: parseInt(values.apartmentId),
+        // 明示的に0以外の場合のみamountを含める
+        ...(values.amount ? { amount: values.amount } : {}),
       };
 
       if (isEditing && record) {
@@ -211,6 +220,31 @@ export function CleaningForm({
                       ))}
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="amount"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>金額（オプション）</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="空欄の場合はアパートの単価が適用されます"
+                      {...field}
+                      value={field.value || ""}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        field.onChange(
+                          value === "" ? undefined : Number(value)
+                        );
+                      }}
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

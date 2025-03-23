@@ -124,7 +124,7 @@ export function useInvoiceCreation() {
   ) => {
     const total = records
       .filter((record) => selectedIds.includes(record.id.toString()))
-      .reduce((sum, record) => sum + record.unitPrice * record.amount, 0);
+      .reduce((sum, record) => sum + record.amount, 0);
 
     setTotalAmount(total);
   };

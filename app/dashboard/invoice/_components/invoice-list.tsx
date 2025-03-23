@@ -44,7 +44,9 @@ export const InvoiceList = ({ invoices }: InvoiceListProps) => {
   // 請求書が存在しない場合のメッセージ
   const EmptyState = () => (
     <div className="p-6 text-center">
-      <p className="text-muted-foreground">請求書が見つかりません。</p>
+      <p className="text-muted-foreground mb-4">
+        まだ請求書がありません。「新規作成」ボタンから請求書を作成してください。
+      </p>
     </div>
   );
 

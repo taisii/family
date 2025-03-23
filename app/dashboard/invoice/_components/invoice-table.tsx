@@ -11,6 +11,21 @@ import {
 import { InvoiceWithDetails } from "../types";
 import { formatCurrency } from "../utils/formatters";
 import { formatDate } from "../utils/formatters";
+import { Eye, Download } from "lucide-react";
+import dynamic from "next/dynamic";
+
+// PDF ダウンロードコンポーネントを動的インポート
+const InvoiceDirectDownload = dynamic(
+  () => import("./invoice-direct-download"),
+  {
+    ssr: false,
+    loading: () => (
+      <Button variant="outline" size="sm" disabled>
+        <Download className="h-4 w-4" />
+      </Button>
+    ),
+  }
+);
 
 interface InvoiceTableProps {
   invoices: InvoiceWithDetails[];
@@ -19,9 +34,7 @@ interface InvoiceTableProps {
 /**
  * デスクトップ用の請求書テーブルコンポーネント
  */
-export function InvoiceTable({
-  invoices,
-}: InvoiceTableProps) {
+export function InvoiceTable({ invoices }: InvoiceTableProps) {
   return (
     <Table>
       <TableHeader>
@@ -49,11 +62,20 @@ export function InvoiceTable({
               {formatCurrency(invoice.totalAmount)}
             </TableCell>
             <TableCell className="text-right">
-              <Link href={`/dashboard/invoice/${invoice.id}`}>
-                <Button variant="outline" size="sm">
-                  表示
-                </Button>
-              </Link>
+              <div className="flex justify-end gap-2">
+                <Link href={`/dashboard/invoice/${invoice.id}`}>
+                  <Button variant="outline" size="sm">
+                    <Eye className="h-4 w-4 mr-1" />
+                    表示
+                  </Button>
+                </Link>
+                <InvoiceDirectDownload
+                  invoice={invoice}
+                  variant="outline"
+                  size="sm"
+                  iconOnly={true}
+                />
+              </div>
             </TableCell>
           </TableRow>
         ))}

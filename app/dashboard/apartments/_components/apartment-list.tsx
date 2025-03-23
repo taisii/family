@@ -60,6 +60,7 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
               <TableHead className="hidden md:table-cell">ID</TableHead>
               <TableHead>アパート名</TableHead>
               <TableHead>クライアント</TableHead>
+              <TableHead className="hidden md:table-cell">単価</TableHead>
               <TableHead className="hidden md:table-cell">作成日</TableHead>
               <TableHead className="hidden md:table-cell">更新日</TableHead>
               <TableHead className="text-right">アクション</TableHead>
@@ -68,7 +69,7 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
           <TableBody>
             {apartments.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center h-24">
+                <TableCell colSpan={7} className="text-center h-24">
                   アパートがありません
                 </TableCell>
               </TableRow>
@@ -82,6 +83,9 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
                     {apartment.name}
                   </TableCell>
                   <TableCell>{apartment.client.name}</TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {apartment.unitPrice.toLocaleString()}円
+                  </TableCell>
                   <TableCell className="hidden md:table-cell">
                     {new Date(apartment.createdAt).toLocaleDateString()}
                   </TableCell>

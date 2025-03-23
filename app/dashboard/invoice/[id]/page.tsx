@@ -9,9 +9,11 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import InvoicePDFViewer from "../_components/invoice-pdf-viewer";
+import InvoiceDirectDownload from "../_components/invoice-direct-download";
 
 export default async function InvoiceDetailPage({
   params,
@@ -51,6 +53,9 @@ export default async function InvoiceDetailPage({
           <h1 className="text-3xl font-bold">
             請求書 #{invoice.id} - {invoice.client.name}
           </h1>
+        </div>
+        <div className="hidden sm:block">
+          <InvoiceDirectDownload invoice={invoice} />
         </div>
       </div>
 
@@ -97,6 +102,9 @@ export default async function InvoiceDetailPage({
               )}
             </div>
           </CardContent>
+          <CardFooter className="sm:hidden">
+            <InvoiceDirectDownload invoice={invoice} className="w-full" />
+          </CardFooter>
         </Card>
 
         <Card>
