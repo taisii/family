@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, Building } from "lucide-react";
 import { ApartmentForm } from "./apartment-form";
 import { DeleteApartmentDialog } from "./delete-apartment-dialog";
-import { EmptyState } from "@/components/common";
 
 type ApartmentWithClient = Apartment & { client: Client };
 
