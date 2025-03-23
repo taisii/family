@@ -66,6 +66,7 @@ export function CleaningList({
             <TableHead>アパート</TableHead>
             {/* クライアント列はモバイルでは非表示 */}
             <TableHead className="hidden md:table-cell">クライアント</TableHead>
+            <TableHead>金額</TableHead>
             {/* 作成日列はモバイルでは非表示 */}
             <TableHead className="hidden md:table-cell">作成日</TableHead>
             <TableHead className="text-right">アクション</TableHead>
@@ -74,7 +75,7 @@ export function CleaningList({
         <TableBody>
           {cleaningRecords.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={6} className="text-center h-24">
+              <TableCell colSpan={7} className="text-center h-24">
                 清掃記録がありません
               </TableCell>
             </TableRow>
@@ -93,6 +94,7 @@ export function CleaningList({
                 <TableCell className="hidden md:table-cell">
                   {record.client?.name || "-"}
                 </TableCell>
+                <TableCell>{record.amount.toLocaleString()} 円</TableCell>
                 {/* 作成日列はモバイルでは非表示 */}
                 <TableCell className="hidden md:table-cell">
                   {dayjs(record.createdAt).format("YYYY/MM/DD")}

@@ -9,6 +9,7 @@ import { getClients } from "@/lib/data/clients";
 type CreateApartmentParams = {
   name: string;
   clientId: number;
+  unitPrice: number;
   shouldRedirect?: boolean;
 };
 
@@ -16,17 +17,19 @@ type UpdateApartmentParams = {
   id: number;
   name: string;
   clientId: number;
+  unitPrice: number;
   shouldRedirect?: boolean;
 };
 
 export async function createApartment(params: CreateApartmentParams) {
-  const { name, clientId, shouldRedirect = false } = params;
+  const { name, clientId, unitPrice, shouldRedirect = false } = params;
 
   try {
     await prisma.apartment.create({
       data: {
         name,
         clientId,
+        unitPrice,
       },
     });
 
@@ -44,7 +47,7 @@ export async function createApartment(params: CreateApartmentParams) {
 }
 
 export async function updateApartment(params: UpdateApartmentParams) {
-  const { id, name, clientId, shouldRedirect = false } = params;
+  const { id, name, clientId, unitPrice, shouldRedirect = false } = params;
 
   try {
     await prisma.apartment.update({
@@ -52,6 +55,7 @@ export async function updateApartment(params: UpdateApartmentParams) {
       data: {
         name,
         clientId,
+        unitPrice,
       },
     });
 

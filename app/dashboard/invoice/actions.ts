@@ -39,7 +39,13 @@ export async function getUserData() {
  */
 export async function getInvoices() {
   try {
+    // ユーザーデータを取得
+    const user = await getUserData();
+
     const invoices = await prisma.invoice.findMany({
+      where: {
+        userId: user.id, // ユーザーIDでフィルタリング
+      },
       include: {
         client: true,
         invoiceItems: {
@@ -71,8 +77,14 @@ export async function getInvoiceById(
   id: number
 ): Promise<InvoiceWithDetails | null> {
   try {
-    const invoice = await prisma.invoice.findUnique({
-      where: { id },
+    // ユーザーデータを取得
+    const user = await getUserData();
+
+    const invoice = await prisma.invoice.findFirst({
+      where: {
+        id,
+        userId: user.id, // ユーザーIDでフィルタリング
+      },
       include: {
         client: true,
         invoiceItems: {
@@ -150,6 +162,9 @@ interface CreateInvoiceData {
 // 請求書作成アクション
 export async function createInvoice(data: CreateInvoiceData) {
   try {
+    // ユーザーデータを取得
+    const user = await getUserData();
+
     // トランザクションで処理（請求書作成と請求書アイテム作成を原子的に行う）
     // タイムアウトを30秒に延長（デフォルトは5秒）
     const result = await prisma.$transaction(
@@ -158,6 +173,7 @@ export async function createInvoice(data: CreateInvoiceData) {
         const invoice = await tx.invoice.create({
           data: {
             clientId: data.clientId,
+            userId: user.id,
             billingMonth: data.billingMonth,
             issueDate: data.issueDate,
             totalAmount: data.totalAmount,
@@ -183,9 +199,10 @@ export async function createInvoice(data: CreateInvoiceData) {
             data: {
               invoiceId: invoice.id,
               cleaningRecordId: record.id,
+              itemType: "cleaning",
               description: `${record.apartment.name} 清掃`,
-              unitPrice: record.unitPrice,
-              amount: record.amount,
+              unitPrice: record.amount,
+              amount: 1,
             },
           });
         }

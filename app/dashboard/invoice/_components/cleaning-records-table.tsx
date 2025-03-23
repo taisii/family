@@ -53,8 +53,6 @@ export function CleaningRecordsTable({
               <TableHead className="w-[60px]">選択</TableHead>
               <TableHead>日付</TableHead>
               <TableHead>アパート</TableHead>
-              <TableHead className="text-right">単価</TableHead>
-              <TableHead className="text-right">数量</TableHead>
               <TableHead className="text-right">金額</TableHead>
             </TableRow>
           </TableHeader>
@@ -75,18 +73,14 @@ export function CleaningRecordsTable({
                 </TableCell>
                 <TableCell>{record.apartment?.name}</TableCell>
                 <TableCell className="text-right">
-                  {record.unitPrice.toLocaleString()}円
-                </TableCell>
-                <TableCell className="text-right">{record.amount}</TableCell>
-                <TableCell className="text-right">
-                  {(record.unitPrice * record.amount).toLocaleString()}円
+                  {record.amount.toLocaleString()}円
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
           <TableFooter>
             <TableRow>
-              <TableCell colSpan={5} className="text-right font-bold">
+              <TableCell colSpan={3} className="text-right font-bold">
                 合計金額:
               </TableCell>
               <TableCell className="text-right font-bold">

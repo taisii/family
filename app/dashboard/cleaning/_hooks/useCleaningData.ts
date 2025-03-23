@@ -7,7 +7,7 @@ import {
   fetchClientsAction,
 } from "../actions";
 import { CleaningRecordWithRelations, FetchResult } from "../types";
-import { useCleaningOperations } from "../components/cleaning-operations-provider";
+import { useCleaningOperations } from "../_components/cleaning-operations-provider";
 
 /**
  * 清掃データを取得・管理するためのカスタムフック

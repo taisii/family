@@ -1,11 +1,11 @@
 "use client";
 
 import { Suspense } from "react";
-import { CleaningList } from "./components/cleaning-list";
-import { AddCleaningButton } from "./components/add-cleaning-button";
-import { CleaningOperationsProvider } from "./components/cleaning-operations-provider";
-import { LoadingState, ErrorState } from "./components/loading-state";
-import { useCleaningData } from "./hooks/useCleaningData";
+import { CleaningList } from "./_components/cleaning-list";
+import { AddCleaningButton } from "./_components/add-cleaning-button";
+import { CleaningOperationsProvider } from "./_components/cleaning-operations-provider";
+import { LoadingState, ErrorState } from "./_components/loading-state";
+import { useCleaningData } from "./_hooks/useCleaningData";
 
 // データ表示用コンポーネント
 function CleaningContent() {

@@ -19,6 +19,9 @@ model User {
   googleId        String           @unique
   role            String
   cleaningRecords CleaningRecord[]
+  invoices        Invoice[]
+  billingInfos    BillingInfo[]
+  standardItems   StandardItem[]
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 }
@@ -27,6 +30,7 @@ model Apartment {
   id              Int              @id @default(autoincrement())
   name            String
   clientId        Int              @map("client_id")
+  unitPrice       Int              @default(0)
   client          Client           @relation(fields: [clientId], references: [id])
   cleaningRecords CleaningRecord[]
   createdAt       DateTime         @default(now())
@@ -51,7 +55,6 @@ model CleaningRecord {
   clientId     Int           @map("client_id")
   userId       Int           @map("user_id")
   cleaningDate DateTime
-  unitPrice    Int
   amount       Int
   apartment    Apartment     @relation(fields: [apartmentId], references: [id])
   client       Client        @relation(fields: [clientId], references: [id])
@@ -67,33 +70,80 @@ model CleaningRecord {
 }
 
 model Invoice {
-  id           Int           @id @default(autoincrement())
-  clientId     Int           @map("client_id")
-  issueDate    DateTime      @default(now())
-  billingMonth String
-  totalAmount  Int
-  client       Client        @relation(fields: [clientId], references: [id])
-  invoiceItems InvoiceItem[]
-  memo         String?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  id            Int           @id @default(autoincrement())
+  clientId      Int           @map("client_id")
+  userId        Int           @map("user_id")
+  billingInfoId Int?          @map("billing_info_id")
+  issueDate     DateTime      @default(now())
+  billingMonth  String
+  totalAmount   Int
+  client        Client        @relation(fields: [clientId], references: [id])
+  user          User          @relation(fields: [userId], references: [id])
+  billingInfo   BillingInfo?  @relation(fields: [billingInfoId], references: [id])
+  invoiceItems  InvoiceItem[]
+  memo          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([clientId])
+  @@index([userId])
+  @@index([billingInfoId])
 }
 
 model InvoiceItem {
-  id               Int            @id @default(autoincrement())
-  invoiceId        Int            @map("invoice_id")
-  cleaningRecordId Int            @map("cleaning_record_id")
-  description      String?
+  id               Int             @id @default(autoincrement())
+  invoiceId        Int             @map("invoice_id")
+  itemType         String
+  cleaningRecordId Int?            @map("cleaning_record_id")
+  standardItemId   Int?            @map("standard_item_id")
+  description      String
   unitPrice        Int
   amount           Int
-  invoice          Invoice        @relation(fields: [invoiceId], references: [id])
-  cleaningRecord   CleaningRecord @relation(fields: [cleaningRecordId], references: [id])
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  invoice          Invoice         @relation(fields: [invoiceId], references: [id])
+  cleaningRecord   CleaningRecord? @relation(fields: [cleaningRecordId], references: [id])
+  standardItem     StandardItem?   @relation(fields: [standardItemId], references: [id])
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
 
-  @@unique([invoiceId, cleaningRecordId])
   @@index([invoiceId])
   @@index([cleaningRecordId])
+  @@index([standardItemId])
+}
+
+model BillingInfo {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @map("user_id")
+  name          String
+  postalCode    String
+  address       String
+  billerName    String
+  billerAddress String
+  bankName      String
+  branchName    String
+  accountType   String
+  accountNumber String
+  accountHolder String
+  isDefault     Boolean   @default(false)
+  user          User      @relation(fields: [userId], references: [id])
+  invoices      Invoice[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model StandardItem {
+  id           Int           @id @default(autoincrement())
+  userId       Int           @map("user_id")
+  name         String
+  description  String
+  defaultPrice Int
+  isActive     Boolean       @default(true)
+  user         User          @relation(fields: [userId], references: [id])
+  invoiceItems InvoiceItem[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([userId])
 }

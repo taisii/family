@@ -44,6 +44,9 @@ type ApartmentFormProps = {
 const formSchema = z.object({
   name: z.string().min(1, { message: "名前は必須です" }),
   clientId: z.string().min(1, { message: "クライアントは必須です" }),
+  unitPrice: z.coerce
+    .number()
+    .min(0, { message: "料金は0以上の数値を入力してください" }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -65,6 +68,7 @@ export function ApartmentForm({
     defaultValues: {
       name: "",
       clientId: "",
+      unitPrice: 0,
     },
   });
 
@@ -73,11 +77,13 @@ export function ApartmentForm({
       form.reset({
         name: apartment.name,
         clientId: apartment.clientId.toString(),
+        unitPrice: apartment.unitPrice,
       });
     } else {
       form.reset({
         name: "",
         clientId: "",
+        unitPrice: 0,
       });
     }
   }, [apartment, form]);
@@ -98,6 +104,7 @@ export function ApartmentForm({
           id: apartment.id,
           name: values.name,
           clientId: parseInt(values.clientId),
+          unitPrice: values.unitPrice,
         });
 
         toast.success("アパートを更新しました");
@@ -106,6 +113,7 @@ export function ApartmentForm({
         await createApartment({
           name: values.name,
           clientId: parseInt(values.clientId),
+          unitPrice: values.unitPrice,
         });
 
         toast.success("アパートを追加しました");
@@ -194,6 +202,26 @@ export function ApartmentForm({
                       ))}
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="unitPrice"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>清掃単価（円）</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="単価を入力"
+                      {...field}
+                      disabled={isSubmitting}
+                      className="w-full"
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

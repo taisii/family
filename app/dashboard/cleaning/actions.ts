@@ -8,7 +8,8 @@ import { auth } from "@/auth";
 export async function createCleaningRecord(data: {
   date: Date;
   apartmentId: number;
-  clientId?: number; // オプションに変更
+  amount?: number; // オプショナルに変更
+  clientId?: number;
 }) {
   try {
     // getUserData関数を使ってユーザーを取得（必要なら作成）
@@ -32,14 +33,17 @@ export async function createCleaningRecord(data: {
     // クライアントIDをアパートメントから取得
     const clientId = apartment.clientId;
 
+    // 金額が指定されていない場合はアパートメントのunitPriceを使用
+    const amount =
+      data.amount !== undefined ? data.amount : apartment.unitPrice;
+
     await prisma.cleaningRecord.create({
       data: {
         apartmentId: data.apartmentId,
         clientId: clientId,
         userId: user.id,
         cleaningDate: data.date,
-        unitPrice: 0, // デフォルト値
-        amount: 0, // デフォルト値
+        amount: amount, // アパートメントのunitPriceまたは指定された金額
         isCancelled: false,
       },
     });
@@ -58,7 +62,8 @@ export async function updateCleaningRecord(
   data: {
     date: Date;
     apartmentId: number;
-    clientId?: number; // オプションに変更
+    amount?: number; // オプショナルに変更
+    clientId?: number;
   }
 ) {
   try {
@@ -91,12 +96,17 @@ export async function updateCleaningRecord(
     // クライアントIDをアパートメントから取得
     const clientId = apartment.clientId;
 
+    // 金額が指定されていない場合はアパートメントのunitPriceを使用
+    const amount =
+      data.amount !== undefined ? data.amount : apartment.unitPrice;
+
     await prisma.cleaningRecord.update({
       where: { id },
       data: {
         cleaningDate: data.date,
         apartmentId: data.apartmentId,
         clientId: clientId,
+        amount: amount, // アパートメントのunitPriceまたは指定された金額
       },
     });
 
