@@ -6,6 +6,7 @@ import { Pagination } from "@/app/components/ui/pagination";
 import { useMediaQuery } from "@/app/hooks/use-media-query";
 import { InvoiceCard } from "./invoice-card";
 import { InvoiceTable } from "./invoice-table";
+import { EmptyState } from "@/components/common";
 
 interface InvoiceListProps {
   invoices: InvoiceWithDetails[];
@@ -47,14 +48,15 @@ export const InvoiceList = ({ invoices }: InvoiceListProps) => {
     setPaginatedInvoices(sortedInvoices.slice(start, end));
   }, [currentPage, invoices]);
 
-  // 請求書が存在しない場合のメッセージ
-  const EmptyState = () => (
-    <div className="p-6 text-center">
-      <p className="text-muted-foreground mb-4">
-        まだ請求書がありません。「新規作成」ボタンから請求書を作成してください。
-      </p>
-    </div>
-  );
+  // 請求書が存在しない場合は空の状態を表示
+  if (invoices.length === 0) {
+    return (
+      <EmptyState
+        title="請求書がありません"
+        description="まだ請求書がありません。「新規作成」ボタンから請求書を作成してください。"
+      />
+    );
+  }
 
   // ページネーション表示
   const PaginationControls = () => (
@@ -73,25 +75,21 @@ export const InvoiceList = ({ invoices }: InvoiceListProps) => {
     <div>
       <h2 className="text-2xl font-bold p-6">請求書一覧</h2>
 
-      {invoices.length === 0 ? (
-        <EmptyState />
-      ) : (
-        <div className="p-4">
-          {isMobile ? (
-            // モバイル用のカードレイアウト
-            <div>
-              {paginatedInvoices.map((invoice) => (
-                <InvoiceCard key={invoice.id} invoice={invoice} />
-              ))}
-            </div>
-          ) : (
-            // デスクトップ用のテーブルレイアウト
-            <InvoiceTable invoices={paginatedInvoices} />
-          )}
+      <div className="p-4">
+        {isMobile ? (
+          // モバイル用のカードレイアウト
+          <div>
+            {paginatedInvoices.map((invoice) => (
+              <InvoiceCard key={invoice.id} invoice={invoice} />
+            ))}
+          </div>
+        ) : (
+          // デスクトップ用のテーブルレイアウト
+          <InvoiceTable invoices={paginatedInvoices} />
+        )}
 
-          <PaginationControls />
-        </div>
-      )}
+        <PaginationControls />
+      </div>
     </div>
   );
 };

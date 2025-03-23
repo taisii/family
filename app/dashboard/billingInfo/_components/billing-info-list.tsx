@@ -16,6 +16,7 @@ import { useBillingInfoOperations } from "./billing-info-operations-provider";
 import { Badge } from "@/components/ui/badge";
 import { BillingInfoForm } from "./billing-info-form";
 import { DeleteBillingInfoDialog } from "./delete-billing-info-dialog";
+import { EmptyState } from "@/components/common";
 
 type BillingInfoListProps = {
   billingInfos: BillingInfo[];
@@ -34,14 +35,10 @@ export function BillingInfoList({ billingInfos }: BillingInfoListProps) {
   // 空の場合のUI
   if (billingInfos.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 bg-muted/50 rounded-lg">
-        <p className="text-muted-foreground mb-2">
-          請求元情報が登録されていません
-        </p>
-        <p className="text-sm text-muted-foreground mb-4">
-          「新規登録」ボタンから請求元情報を登録してください。
-        </p>
-      </div>
+      <EmptyState
+        title="請求元情報が登録されていません"
+        description="「新規登録」ボタンから請求元情報を登録してください。"
+      />
     );
   }
 

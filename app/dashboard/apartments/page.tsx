@@ -9,8 +9,7 @@ import {
   useApartmentOperations,
 } from "./_components/apartment-operations-provider";
 import { useApartmentData } from "./_hooks/useApartmentData";
-import { ErrorState } from "./_components/error-state";
-import { LoadingState } from "./_components/loading-state";
+import { ErrorState, LoadingState } from "@/components/common";
 
 /**
  * ヘッダーコンポーネント

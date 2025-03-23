@@ -49,6 +49,9 @@ export const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 10,
   },
+  addressText: {
+    fontSize: 10,
+  },
   clientInfo: {
     width: "50%",
   },
@@ -336,9 +339,11 @@ export const InvoicePDFDocument = ({
             <Text style={styles.bold}>請求元:</Text>
             <View style={{ marginTop: 5 }}>
               {billingInfo.postalCode && (
-                <Text>〒{billingInfo.postalCode}</Text>
+                <Text style={styles.addressText}>〒{billingInfo.postalCode}</Text>
               )}
-              {billingInfo.address && <Text>{billingInfo.address}</Text>}
+              {billingInfo.address && (
+                <Text style={styles.addressText}>{billingInfo.address}</Text>
+              )}
               <Text style={{ fontWeight: "bold", fontSize: 14 }}>
                 {companyName}
               </Text>

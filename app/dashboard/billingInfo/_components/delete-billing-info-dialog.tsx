@@ -14,7 +14,6 @@ import {
 import { deleteBillingInfo } from "../actions";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 
 type DeleteBillingInfoDialogProps = {
   isOpen: boolean;
@@ -33,7 +32,6 @@ export function DeleteBillingInfoDialog({
   billingInfo,
 }: DeleteBillingInfoDialogProps) {
   const [isDeleting, setIsDeleting] = useState(false);
-  const router = useRouter();
 
   const handleDelete = async () => {
     try {

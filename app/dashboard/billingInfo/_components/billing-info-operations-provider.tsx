@@ -7,6 +7,7 @@ import {
   ReactNode,
   useCallback,
 } from "react";
+import { OperationOverlay } from "@/components/common";
 
 type BillingInfoOperationsContextType = {
   isLoading: boolean;
@@ -66,20 +67,9 @@ export function BillingInfoOperationsProvider({
         refreshCounter,
       }}
     >
-      {isLoading ? (
-        <div className="relative overflow-hidden w-full min-h-[300px]">
-          <div className="absolute inset-0 flex items-center justify-center z-10">
-            <div className="bg-background/80 backdrop-blur-sm p-4 rounded-lg flex flex-col items-center">
-              <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mb-2"></div>
-              <p className="text-sm text-muted-foreground">データを更新中...</p>
-            </div>
-          </div>
-
-          <div className="w-full overflow-hidden opacity-40">{children}</div>
-        </div>
-      ) : (
-        children
-      )}
+      <OperationOverlay isLoading={isLoading} message="データを更新中...">
+        {children}
+      </OperationOverlay>
     </BillingInfoOperationsContext.Provider>
   );
 }

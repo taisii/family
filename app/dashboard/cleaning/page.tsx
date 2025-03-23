@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { CleaningList } from "./_components/cleaning-list";
 import { AddCleaningButton } from "./_components/add-cleaning-button";
 import { CleaningOperationsProvider } from "./_components/cleaning-operations-provider";
-import { LoadingState, ErrorState } from "./_components/loading-state";
+import { LoadingState, ErrorState } from "@/components/common";
 import { useCleaningData } from "./_hooks/useCleaningData";
 
 // データ表示用コンポーネント
@@ -28,7 +28,10 @@ function CleaningContent() {
   // データ表示部分
   const Content = () => {
     // エラー状態
-    if (error) return <ErrorState error={error} />;
+    if (error)
+      return (
+        <ErrorState error={error} onRetry={() => window.location.reload()} />
+      );
 
     // 初回ロード中
     if (loading) return <LoadingState message="データを読み込み中..." />;
