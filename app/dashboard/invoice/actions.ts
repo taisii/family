@@ -48,6 +48,7 @@ export async function getInvoices() {
       },
       include: {
         client: true,
+        billingInfo: true,
         invoiceItems: {
           include: {
             cleaningRecord: {
