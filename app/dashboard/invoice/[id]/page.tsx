@@ -13,16 +13,11 @@ import {
 import { ArrowLeft } from "lucide-react";
 import InvoicePDFViewer from "../_components/invoice-pdf-viewer";
 
-// パラメータの型を明示的に定義
-type InvoiceDetailPageProps = {
-  params: {
-    id: string;
-  };
-};
-
 export default async function InvoiceDetailPage({
   params,
-}: InvoiceDetailPageProps) {
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const session = await auth();
 
   // 認証チェック
@@ -31,7 +26,7 @@ export default async function InvoiceDetailPage({
   }
 
   // 請求書IDの取得
-  const invoiceId = parseInt(params.id);
+  const invoiceId = parseInt((await params).id);
 
   if (isNaN(invoiceId)) {
     notFound();
