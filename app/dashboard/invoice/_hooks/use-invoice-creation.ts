@@ -6,7 +6,7 @@ import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { getUnbilledCleaningRecords, createInvoice } from "../actions";
-import { CleaningRecordWithApartment } from "../components/cleaning-records-table";
+import { CleaningRecordWithApartment } from "../_components/cleaning-records-table";
 
 // フォームのスキーマ定義
 export const invoiceFormSchema = z.object({
