@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { OperationOverlay } from "@/components/common";
 
 type CleaningOperationsContextType = {
   refreshCounter: number;
@@ -94,17 +95,9 @@ export function CleaningOperationsProvider({
         triggerRefresh,
       }}
     >
-      {children}
-      {isLoading && (
-        <div className="fixed inset-0 bg-black/20 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg">
-            <div className="flex flex-col items-center">
-              <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mb-3"></div>
-              <p>処理中...</p>
-            </div>
-          </div>
-        </div>
-      )}
+      <OperationOverlay isLoading={isLoading} message="処理中...">
+        {children}
+      </OperationOverlay>
     </CleaningOperationsContext.Provider>
   );
 }

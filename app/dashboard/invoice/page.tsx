@@ -6,7 +6,7 @@ import { useInvoiceData } from "./_hooks/useInvoiceData";
 import { InvoiceList } from "./_components/invoice-list";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
-import { LoadingState, ErrorState } from "./_components/loading-state";
+import { LoadingState, ErrorState } from "@/components/common";
 
 /**
  * ヘッダーコンポーネント

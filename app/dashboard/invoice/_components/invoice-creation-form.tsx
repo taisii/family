@@ -15,7 +15,7 @@ import { InvoiceFormBasicInfo } from "./invoice-form-basic-info";
 import { InvoiceFormBillingInfo } from "./invoice-form-billing-info";
 import { InvoiceFormStandardItems } from "./invoice-form-standard-items";
 import { CleaningRecordsTable } from "./cleaning-records-table";
-import { LoadingState } from "./loading-state";
+import { LoadingState } from "@/components/common";
 import { Separator } from "@/components/ui/separator";
 
 /**
@@ -89,11 +89,7 @@ export default function InvoiceCreationForm({
               </FormDescription>
 
               {isLoading ? (
-                <LoadingState
-                  message="読み込み中..."
-                  className="py-10"
-                  size="medium"
-                />
+                <LoadingState message="読み込み中..." size="md" />
               ) : (
                 <div className="space-y-4">
                   <CleaningRecordsTable

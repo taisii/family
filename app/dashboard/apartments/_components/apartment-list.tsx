@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, Building } from "lucide-react";
 import { ApartmentForm } from "./apartment-form";
 import { DeleteApartmentDialog } from "./delete-apartment-dialog";
 
@@ -21,6 +21,21 @@ type ApartmentListProps = {
   apartments: (Apartment & { client: Client })[];
   clients: Client[];
 };
+
+// テーブル内で使う簡易版のEmptyState
+const TableEmptyState = () => (
+  <TableRow>
+    <TableCell colSpan={7} className="text-center h-24 py-8">
+      <div className="flex flex-col items-center justify-center">
+        <Building className="h-8 w-8 text-muted-foreground mb-2" />
+        <p className="text-muted-foreground">アパートがありません</p>
+        <p className="text-sm text-muted-foreground">
+          「新規登録」ボタンからアパートを登録してください。
+        </p>
+      </div>
+    </TableCell>
+  </TableRow>
+);
 
 export function ApartmentList({ apartments, clients }: ApartmentListProps) {
   const [isAddFormOpen, setIsAddFormOpen] = useState(false);
@@ -68,11 +83,7 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
           </TableHeader>
           <TableBody>
             {apartments.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center h-24">
-                  アパートがありません
-                </TableCell>
-              </TableRow>
+              <TableEmptyState />
             ) : (
               apartments.map((apartment) => (
                 <TableRow key={apartment.id}>
