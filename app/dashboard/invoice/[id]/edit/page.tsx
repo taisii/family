@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 export default async function EditInvoicePage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const session = await auth();
 
@@ -19,7 +19,7 @@ export default async function EditInvoicePage({
   }
 
   // 請求書IDの取得
-  const invoiceId = parseInt(params.id);
+  const invoiceId = parseInt((await params).id);
 
   if (isNaN(invoiceId)) {
     notFound();
