@@ -1,0 +1,52 @@
+import { redirect, notFound } from "next/navigation";
+import { auth } from "@/auth";
+import { getInvoiceById } from "../../actions";
+import { getAllClients } from "@/app/dashboard/clients/actions";
+import InvoiceEditForm from "../../_components/invoice-edit-form";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+
+export default async function EditInvoicePage({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const session = await auth();
+
+  // 認証チェック
+  if (!session) {
+    redirect("/login");
+  }
+
+  // 請求書IDの取得
+  const invoiceId = parseInt(params.id);
+
+  if (isNaN(invoiceId)) {
+    notFound();
+  }
+
+  // 請求書データの取得
+  const invoice = await getInvoiceById(invoiceId);
+
+  if (!invoice) {
+    notFound();
+  }
+
+  // クライアント一覧を取得
+  const clients = await getAllClients();
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold">請求書編集: #{invoice.id}</h1>
+        <Link href={`/dashboard/invoice/${invoice.id}`}>
+          <Button variant="outline">請求書詳細に戻る</Button>
+        </Link>
+      </div>
+
+      <div className="bg-white p-6 rounded-lg shadow-sm">
+        <InvoiceEditForm invoice={invoice} clients={clients} />
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 import { Client } from "@prisma/client";
 import dayjs from "dayjs";
-import { UseFormReturn } from "react-hook-form";
+import { UseFormReturn, FieldPath } from "react-hook-form";
 import {
   FormControl,
   FormField,
@@ -17,42 +17,57 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { InvoiceFormValues } from "../_hooks/use-invoice-creation";
 
-interface InvoiceFormBasicInfoProps {
-  form: UseFormReturn<InvoiceFormValues>;
+// 必要なプロパティを持つ型を定義
+interface BasicInvoiceFormFields {
+  clientId: string;
+  billingMonth: string;
+  issueDate: string;
+  memo?: string;
+}
+
+interface InvoiceFormBasicInfoProps<
+  TFormValues extends BasicInvoiceFormFields
+> {
+  form: UseFormReturn<TFormValues>;
   clients: Client[];
   isLoading: boolean;
   onClientChange: (clientId: string) => void;
   onBillingMonthChange: (month: string) => void;
+  isEditing?: boolean; // 編集モードかどうかのフラグ
 }
 
 /**
  * 請求書の基本情報入力コンポーネント
  * クライアント、請求月、発行日、備考の入力フィールドを提供
  */
-export function InvoiceFormBasicInfo({
+export function InvoiceFormBasicInfo<
+  TFormValues extends BasicInvoiceFormFields
+>({
   form,
   clients,
   isLoading,
   onClientChange,
   onBillingMonthChange,
-}: InvoiceFormBasicInfoProps) {
+  isEditing = false, // デフォルトは新規作成モード
+}: InvoiceFormBasicInfoProps<TFormValues>) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <FormField
         control={form.control}
-        name="clientId"
+        name={"clientId" as FieldPath<TFormValues>}
         render={({ field }) => (
           <FormItem>
             <FormLabel>クライアント</FormLabel>
             <Select
               onValueChange={(value) => {
                 field.onChange(value);
-                onClientChange(value);
+                if (!isEditing) {
+                  onClientChange(value);
+                }
               }}
               value={field.value}
-              disabled={isLoading}
+              disabled={isLoading || isEditing} // 編集モードの場合は無効化
             >
               <FormControl>
                 <SelectTrigger>
@@ -74,7 +89,7 @@ export function InvoiceFormBasicInfo({
 
       <FormField
         control={form.control}
-        name="billingMonth"
+        name={"billingMonth" as FieldPath<TFormValues>}
         render={({ field }) => (
           <FormItem>
             <FormLabel>請求月</FormLabel>
@@ -115,7 +130,7 @@ export function InvoiceFormBasicInfo({
 
       <FormField
         control={form.control}
-        name="issueDate"
+        name={"issueDate" as FieldPath<TFormValues>}
         render={({ field }) => (
           <FormItem>
             <FormLabel>発行日</FormLabel>
@@ -129,7 +144,7 @@ export function InvoiceFormBasicInfo({
 
       <FormField
         control={form.control}
-        name="memo"
+        name={"memo" as FieldPath<TFormValues>}
         render={({ field }) => (
           <FormItem>
             <FormLabel>備考</FormLabel>
