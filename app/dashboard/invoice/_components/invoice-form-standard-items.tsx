@@ -1,5 +1,5 @@
 import { StandardItem } from "@prisma/client";
-import { UseFormReturn } from "react-hook-form";
+import { UseFormReturn, FieldPath } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Edit2, X } from "lucide-react";
@@ -18,20 +18,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { InvoiceFormValues } from "../_hooks/use-invoice-creation";
 import { useState } from "react";
 import { FormField } from "@/components/ui/form";
 import { formatCurrency } from "../utils/formatters";
 
-interface SelectedStandardItem {
+// 標準項目の選択用インターフェース
+export interface SelectedStandardItem {
   id: number;
   description: string;
   unitPrice: number;
   amount: number;
 }
 
-interface InvoiceFormStandardItemsProps {
-  form: UseFormReturn<InvoiceFormValues>;
+// フォームで必要なフィールドの型定義
+interface StandardItemsFormFields {
+  standardItems?: SelectedStandardItem[];
+}
+
+interface InvoiceFormStandardItemsProps<
+  TFormValues extends StandardItemsFormFields
+> {
+  form: UseFormReturn<TFormValues>;
   standardItems: StandardItem[];
   selectedStandardItems: SelectedStandardItem[];
   addStandardItem: (item: StandardItem) => void;
@@ -46,18 +53,25 @@ interface InvoiceFormStandardItemsProps {
 /**
  * 標準項目選択コンポーネント
  */
-export function InvoiceFormStandardItems({
+export function InvoiceFormStandardItems<
+  TFormValues extends StandardItemsFormFields
+>({
   form,
   standardItems,
   selectedStandardItems,
   addStandardItem,
   removeStandardItem,
   updateStandardItem,
-}: InvoiceFormStandardItemsProps) {
+}: InvoiceFormStandardItemsProps<TFormValues>) {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
 
   // アクティブな標準項目のみを表示
   const activeStandardItems = standardItems.filter((item) => item.isActive);
+
+  // 編集モードの切り替え
+  const toggleEditMode = (index: number) => {
+    setEditingIndex(editingIndex === index ? null : index);
+  };
 
   return (
     <div className="space-y-4">
@@ -155,19 +169,15 @@ export function InvoiceFormStandardItems({
                 <TableCell>
                   <div className="flex gap-1">
                     <Button
+                      type="button"
                       variant={editingIndex === index ? "default" : "ghost"}
                       size="icon"
-                      onClick={() => {
-                        if (editingIndex === index) {
-                          setEditingIndex(null);
-                        } else {
-                          setEditingIndex(index);
-                        }
-                      }}
+                      onClick={() => toggleEditMode(index)}
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
                     <Button
+                      type="button"
                       variant="ghost"
                       size="icon"
                       onClick={() => {
@@ -190,7 +200,7 @@ export function InvoiceFormStandardItems({
       {/* フォームフィールド（値は上記UIで管理され、フォーム送信時に使用） */}
       <FormField
         control={form.control}
-        name="standardItems"
+        name={"standardItems" as FieldPath<TFormValues>}
         render={() => <></>}
       />
     </div>

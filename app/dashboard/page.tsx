@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Link from "next/link";
+import { prisma } from "@/lib/prisma";
 
 export default async function Dashboard() {
   const session = await auth();
@@ -17,25 +18,36 @@ export default async function Dashboard() {
     redirect("/login");
   }
 
+  // ユーザーのロールを取得
+  const user = await prisma.user.findUnique({
+    where: { googleId: session.user?.email },
+    select: { role: true },
+  });
+
+  const isAdmin = user?.role === "ADMIN";
+
   return (
     <div className="container mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold mb-8">アパート清掃業務管理システム</h1>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Card className="max-w-sm mx-auto w-full">
-          <CardHeader>
-            <CardTitle>アパート管理</CardTitle>
-            <CardDescription>アパート情報の登録・編集</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="mb-4">
-              アパート情報を管理します。新しいアパートの登録や既存のアパート情報の編集ができます。
-            </p>
-            <Link href="/dashboard/apartments">
-              <Button className="w-full">アパート一覧へ</Button>
-            </Link>
-          </CardContent>
-        </Card>
+        {/* アパート管理カードはADMINユーザーのみに表示 */}
+        {isAdmin && (
+          <Card className="max-w-sm mx-auto w-full">
+            <CardHeader>
+              <CardTitle>アパート管理</CardTitle>
+              <CardDescription>アパート情報の登録・編集</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-4">
+                アパート情報を管理します。新しいアパートの登録や既存のアパート情報の編集ができます。
+              </p>
+              <Link href="/dashboard/apartments">
+                <Button className="w-full">アパート一覧へ</Button>
+              </Link>
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="max-w-sm mx-auto w-full">
           <CardHeader>

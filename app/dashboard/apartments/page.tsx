@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { Client } from "@prisma/client";
 import { ApartmentList } from "./_components/apartment-list";
 import { AddApartmentButton } from "./_components/add-apartment-button";
@@ -10,16 +10,20 @@ import {
 } from "./_components/apartment-operations-provider";
 import { useApartmentData } from "./_hooks/useApartmentData";
 import { ErrorState, LoadingState } from "@/components/common";
+import { useUserRole } from "@/app/hooks/useUserRole";
+import { useRouter } from "next/navigation";
 
 /**
  * ヘッダーコンポーネント
  * タイトルとアクションボタンを表示
  */
 function ApartmentHeader({ clients }: { clients: Client[] }) {
+  const { isAdmin } = useUserRole();
+
   return (
     <div className="flex justify-between items-center mb-8">
       <h1 className="text-3xl font-bold">アパート管理</h1>
-      <AddApartmentButton clients={clients} />
+      {isAdmin && <AddApartmentButton clients={clients} />}
     </div>
   );
 }
@@ -33,6 +37,20 @@ function ApartmentsContent() {
   const { loading, error, apartments, clients, refreshData } =
     useApartmentData();
   const { isLoading } = useApartmentOperations();
+  const { isAdmin, isLoading: isRoleLoading } = useUserRole();
+  const router = useRouter();
+
+  // 管理者でない場合はダッシュボードにリダイレクト
+  useEffect(() => {
+    if (!isRoleLoading && !isAdmin) {
+      router.push("/dashboard");
+    }
+  }, [isAdmin, isRoleLoading, router]);
+
+  // ロールのロード中または非管理者（リダイレクト中）の場合はローディング表示
+  if (isRoleLoading || !isAdmin) {
+    return <LoadingState message="認証情報を確認中..." />;
+  }
 
   // エラー状態
   if (error) {

@@ -458,3 +458,147 @@ export async function fetchStandardItemsAction() {
     };
   }
 }
+
+// 請求書更新インターフェース
+interface UpdateInvoiceData {
+  id: number;
+  billingMonth: string;
+  issueDate: Date;
+  memo: string | null;
+  cleaningRecordIds: number[];
+  totalAmount: number;
+  billingInfoId?: number; // 請求元情報ID（オプション）
+  standardItems?: Array<{
+    id: number;
+    description: string;
+    unitPrice: number;
+    amount: number;
+  }>;
+}
+
+// 請求書更新アクション
+export async function updateInvoice(data: UpdateInvoiceData) {
+  try {
+    // ユーザーデータを取得
+    const user = await getUserData();
+
+    // ユーザーが該当する請求書の所有者か確認
+    const existingInvoice = await prisma.invoice.findFirst({
+      where: {
+        id: data.id,
+        userId: user.id,
+      },
+    });
+
+    if (!existingInvoice) {
+      throw new Error("更新権限がないか、請求書が見つかりません");
+    }
+
+    // トランザクションで処理（請求書更新と請求書アイテム更新を原子的に行う）
+    const result = await prisma.$transaction(
+      async (tx) => {
+        // 請求書を更新
+        const invoice = await tx.invoice.update({
+          where: {
+            id: data.id,
+          },
+          data: {
+            billingMonth: data.billingMonth,
+            issueDate: data.issueDate,
+            totalAmount: data.totalAmount,
+            memo: data.memo,
+            billingInfoId: data.billingInfoId,
+          },
+        });
+
+        // 既存の請求書アイテムを削除
+        await tx.invoiceItem.deleteMany({
+          where: {
+            invoiceId: invoice.id,
+          },
+        });
+
+        // 選択された清掃記録の詳細情報を取得
+        const cleaningRecords = await tx.cleaningRecord.findMany({
+          where: {
+            id: {
+              in: data.cleaningRecordIds,
+            },
+          },
+          include: {
+            apartment: true,
+          },
+        });
+
+        // 請求書アイテムを作成 (清掃記録分)
+        for (const record of cleaningRecords) {
+          await tx.invoiceItem.create({
+            data: {
+              invoiceId: invoice.id,
+              cleaningRecordId: record.id,
+              itemType: "cleaning",
+              description: `${record.apartment.name} 清掃`,
+              unitPrice: record.amount,
+              amount: 1,
+            },
+          });
+        }
+
+        // 標準項目がある場合は追加
+        if (data.standardItems && data.standardItems.length > 0) {
+          for (const item of data.standardItems) {
+            await tx.invoiceItem.create({
+              data: {
+                invoiceId: invoice.id,
+                standardItemId: item.id,
+                itemType: "standard",
+                description: item.description,
+                unitPrice: item.unitPrice,
+                amount: item.amount,
+              },
+            });
+          }
+        }
+
+        // 更新した請求書の情報を返す
+        return invoice;
+      },
+      {
+        timeout: 30000, // 30秒のタイムアウト
+      }
+    );
+
+    // トランザクション外で関連情報を含めて請求書を取得
+    const invoiceWithDetails = await prisma.invoice.findUnique({
+      where: { id: result.id },
+      include: {
+        client: true,
+        invoiceItems: {
+          include: {
+            cleaningRecord: {
+              include: {
+                apartment: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return invoiceWithDetails;
+  } catch (error) {
+    console.error("Error updating invoice:", error);
+    throw new Error("請求書更新中にエラーが発生しました");
+  }
+}
+
+// 請求書更新用のサーバーアクション
+export async function updateInvoiceAction(data: UpdateInvoiceData) {
+  try {
+    const result = await updateInvoice(data);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error("Error in update invoice action:", error);
+    return { success: false, error: (error as Error).message };
+  }
+}

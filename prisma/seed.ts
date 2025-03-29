@@ -2,6 +2,62 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+const newApartmentData = [
+  { name: "ローレル西船橋", unitPrice: 7500, category: "スカイシップ" },
+  { name: "ローレル西新井栄町", unitPrice: 7500, category: "スカイシップ" },
+  { name: "ローレル宝町", unitPrice: 7500, category: "スカイシップ" },
+  { name: "ローレル三ノ輪", unitPrice: 7500, category: "スカイシップ" },
+  { name: "ローレル一之江", unitPrice: 7500, category: "スカイシップ" },
+  { name: "星野ハイツ", unitPrice: 7500, category: "スカイシップ" },
+  { name: "ローレル坂下", unitPrice: 7500, category: "スカイシップ" },
+  {
+    name: "エステートピア・マーサ西新井",
+    unitPrice: 7500,
+    category: "スカイシップ",
+  },
+  { name: "ローレル妙典I", unitPrice: 7500, category: "グランドマスター" },
+  { name: "ローレル妙典II", unitPrice: 7500, category: "グランドマスター" },
+  { name: "ローレル西日暮里", unitPrice: 7500, category: "グランドマスター" },
+  { name: "ローレル墨田", unitPrice: 7500, category: "グランドマスター" },
+  { name: "ローレル梅田", unitPrice: 7500, category: "グランドマスター" },
+  { name: "ローレル観音", unitPrice: 7500, category: "グランドマスター" },
+  { name: "サンハイム浅見", unitPrice: 7500, category: "グランドマスター" },
+  { name: "ローレル北習志野", unitPrice: 7500, category: "グランドマスター" },
+  {
+    name: "リアルジョイ袖ヶ浦壱番館",
+    unitPrice: 7500,
+    category: "グランドマスター",
+  },
+  {
+    name: "リアルジョイ薬円台弐番館",
+    unitPrice: 7500,
+    category: "グランドマスター",
+  },
+  { name: "ローレル前原西", unitPrice: 7500, category: "グランドマスター" },
+  { name: "ローレル柴又", unitPrice: 7500, category: "グランドマスター" },
+  { name: "ブリック", unitPrice: 7500, category: "グランドマスター" },
+  {
+    name: "セジュール・ハッセブ",
+    unitPrice: 7500,
+    category: "グランドマスター",
+  },
+  { name: "ローレル前原東", unitPrice: 7500, category: "グランドマスター" },
+  { name: "ルピナス船橋", unitPrice: 10000, category: "アトラスター" },
+  { name: "ローレル湊町", unitPrice: 10000, category: "アトラスター" },
+  { name: "Eフィールド", unitPrice: 7500, category: "アトラスター" },
+  { name: "ランドヴィル船堀", unitPrice: 7500, category: "グラフィオタフ" },
+  { name: "ランドヴィル幕張町", unitPrice: 7500, category: "グラフィオタフ" },
+  {
+    name: "ランドヴィル千住柳町",
+    unitPrice: 7500,
+    category: "リーチパートナーズ",
+  },
+  { name: "ルミエール平井", unitPrice: 7500, category: "スカイシップ" },
+  { name: "ランドヴィル志茂", unitPrice: 7500, category: "グラフィオタフ" },
+  { name: "ローレル平井", unitPrice: 7500, category: "グランドマスター" },
+  { name: "ローレル野方", unitPrice: 7500, category: "スカイシップ" },
+];
+
 async function main() {
   console.log("Start seeding the database...");
 
@@ -43,17 +99,8 @@ async function main() {
       data: {
         userId: user.id,
         name: "基本清掃料金",
-        description: "基本的な清掃サービスの料金",
-        defaultPrice: 3000,
-        isActive: true,
-      },
-    }),
-    prisma.standardItem.create({
-      data: {
-        userId: user.id,
-        name: "交通費",
-        description: "清掃スタッフの交通費",
-        defaultPrice: 1000,
+        description: "基本料金",
+        defaultPrice: 100000,
         isActive: true,
       },
     }),
@@ -61,49 +108,60 @@ async function main() {
 
   console.log(`Created ${standardItems.length} standard items`);
 
-  // Create clients
-  const clients = await Promise.all([
-    prisma.client.upsert({
-      where: { id: 1 },
-      update: {},
-      create: {
-        name: "サンプル不動産株式会社",
-      },
-    }),
-    prisma.client.upsert({
-      where: { id: 2 },
-      update: {},
-      create: {
-        name: "ABC管理株式会社",
-      },
-    }),
-  ]);
+  console.log("Creating clients...");
+  const clientNames = [
+    "グランドマスター", // id: 1
+    "スカイシップ", // id: 2
+    "アトラスター", // id: 3
+    "グラフィオタフ", // id: 4
+    "リーチパートナーズ", // id: 5
+  ];
+  let nextClientId = 1;
+
+  const clients = await Promise.all(
+    clientNames.map((name) =>
+      prisma.client.upsert({
+        where: { id: nextClientId++ },
+        update: {},
+        create: {
+          name: name,
+        },
+      })
+    )
+  );
 
   console.log(`Created ${clients.length} clients`);
 
+  // クライアント名とIDのマッピングを作成
+  const clientMap = clients.reduce((map, client) => {
+    map[client.name] = client.id;
+    return map;
+  }, {} as Record<string, number>);
+
   // Create apartments
-  const apartments = await Promise.all([
-    prisma.apartment.upsert({
-      where: { id: 1 },
+  let nextApartmentId = 1;
+  const apartmentPromises = newApartmentData.map((apt) => {
+    // カテゴリに基づいてクライアントIDを取得
+    const clientId = clientMap[apt.category] || clients[0].id;
+
+    return prisma.apartment.upsert({
+      where: { id: nextApartmentId++ },
       update: {},
       create: {
-        name: "サンプルハイツ",
-        clientId: clients[0].id,
-        unitPrice: 5000,
+        name: apt.name,
+        clientId: clientId,
+        unitPrice: apt.unitPrice,
       },
-    }),
-    prisma.apartment.upsert({
-      where: { id: 2 },
-      update: {},
-      create: {
-        name: "ABCマンション",
-        clientId: clients[1].id,
-        unitPrice: 6000,
-      },
-    }),
-  ]);
+    });
+  });
+
+  const apartments = await Promise.all(apartmentPromises);
 
   console.log(`Created ${apartments.length} apartments`);
+
+  // サンプルデータ用のアパートメントを選択
+  const sampleApartment1 = apartments[0];
+  const sampleApartment2 = apartments[apartments.length > 1 ? 1 : 0];
 
   // Create cleaning records
   const today = new Date();
@@ -118,11 +176,11 @@ async function main() {
       where: { id: 1 },
       update: {},
       create: {
-        apartmentId: apartments[0].id,
-        clientId: clients[0].id,
+        apartmentId: sampleApartment1.id,
+        clientId: sampleApartment1.clientId,
         userId: user.id,
         cleaningDate: today,
-        amount: 2,
+        amount: sampleApartment1.unitPrice,
         isCancelled: false,
       },
     }),
@@ -130,11 +188,11 @@ async function main() {
       where: { id: 2 },
       update: {},
       create: {
-        apartmentId: apartments[1].id,
-        clientId: clients[1].id,
+        apartmentId: sampleApartment2.id,
+        clientId: sampleApartment2.clientId,
         userId: user.id,
         cleaningDate: lastMonth,
-        amount: 1,
+        amount: sampleApartment2.unitPrice,
         isCancelled: false,
       },
     }),
@@ -151,11 +209,11 @@ async function main() {
     where: { id: 1 },
     update: {},
     create: {
-      clientId: clients[1].id,
+      clientId: sampleApartment2.clientId,
       userId: user.id,
       billingInfoId: billingInfo.id,
       billingMonth: lastMonthName,
-      totalAmount: 7000,
+      totalAmount: sampleApartment2.unitPrice + standardItems[0].defaultPrice,
       memo: "初回請求書サンプル",
     },
   });
@@ -172,9 +230,9 @@ async function main() {
         invoiceId: invoice.id,
         itemType: "cleaning_record",
         cleaningRecordId: cleaningRecords[1].id,
-        description: `${apartments[1].name}の清掃`,
-        unitPrice: apartments[1].unitPrice,
-        amount: cleaningRecords[1].amount,
+        description: `${sampleApartment2.name}の清掃`,
+        unitPrice: sampleApartment2.unitPrice,
+        amount: cleaningRecords[1].amount / sampleApartment2.unitPrice, // 金額から数量を計算
       },
     }),
     // 標準項目に関連付けられた請求項目
@@ -182,9 +240,9 @@ async function main() {
       data: {
         invoiceId: invoice.id,
         itemType: "standard_item",
-        standardItemId: standardItems[1].id,
-        description: standardItems[1].name,
-        unitPrice: standardItems[1].defaultPrice,
+        standardItemId: standardItems[0].id,
+        description: standardItems[0].name,
+        unitPrice: standardItems[0].defaultPrice,
         amount: 1,
       },
     }),

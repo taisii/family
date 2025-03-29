@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, Building } from "lucide-react";
 import { ApartmentForm } from "./apartment-form";
 import { DeleteApartmentDialog } from "./delete-apartment-dialog";
+import { useUserRole } from "@/app/hooks/useUserRole";
 
 type ApartmentWithClient = Apartment & { client: Client };
 
@@ -38,6 +39,7 @@ const TableEmptyState = () => (
 );
 
 export function ApartmentList({ apartments, clients }: ApartmentListProps) {
+  const { isAdmin } = useUserRole();
   const [isAddFormOpen, setIsAddFormOpen] = useState(false);
   const [selectedApartment, setSelectedApartment] =
     useState<ApartmentWithClient | null>(null);
@@ -78,7 +80,9 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
               <TableHead className="hidden md:table-cell">単価</TableHead>
               <TableHead className="hidden md:table-cell">作成日</TableHead>
               <TableHead className="hidden md:table-cell">更新日</TableHead>
-              <TableHead className="text-right">アクション</TableHead>
+              {isAdmin && (
+                <TableHead className="text-right">アクション</TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -103,28 +107,30 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
                   <TableCell className="hidden md:table-cell">
                     {new Date(apartment.updatedAt).toLocaleDateString()}
                   </TableCell>
-                  <TableCell className="text-right whitespace-nowrap">
-                    <div className="flex justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleEditClick(apartment)}
-                        disabled={isAddFormOpen}
-                        className="h-8 w-8"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDeleteClick(apartment)}
-                        disabled={isDeleteDialogOpen}
-                        className="h-8 w-8"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
+                  {isAdmin && (
+                    <TableCell className="text-right whitespace-nowrap">
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleEditClick(apartment)}
+                          disabled={isAddFormOpen}
+                          className="h-8 w-8"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleDeleteClick(apartment)}
+                          disabled={isDeleteDialogOpen}
+                          className="h-8 w-8"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))
             )}
