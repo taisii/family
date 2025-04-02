@@ -326,10 +326,12 @@ export const InvoicePDFDocument = ({
             <Text style={styles.bold}>請求先:</Text>
             <View style={{ marginTop: 5, marginBottom: 5 }}>
               <View style={styles.clientNameUnderline}>
-                <Text style={styles.clientName}>株式会社　{invoice.client.name} 様</Text>
+                <Text style={styles.clientName}>
+                  株式会社　{invoice.client.name} 様
+                </Text>
               </View>
               <Text style={styles.clientMessage}>
-                下記の通りご請求申し上げます。
+                清掃代として、下記の通りご請求申し上げます。
               </Text>
             </View>
           </View>
@@ -339,7 +341,9 @@ export const InvoicePDFDocument = ({
             <Text style={styles.bold}>請求元:</Text>
             <View style={{ marginTop: 5 }}>
               {billingInfo.postalCode && (
-                <Text style={styles.addressText}>〒{billingInfo.postalCode}</Text>
+                <Text style={styles.addressText}>
+                  〒{billingInfo.postalCode}
+                </Text>
               )}
               {billingInfo.address && (
                 <Text style={styles.addressText}>{billingInfo.address}</Text>
