@@ -23,12 +23,13 @@ type CleaningRecordWithDetails = CleaningRecord & {
 
 type CleaningListProps = {
   cleaningRecords: CleaningRecordWithDetails[];
+  currentMonthCleaningRecords: CleaningRecordWithDetails[];
   apartments: Apartment[];
   clients: Client[];
 };
 
 export function CleaningList({
-  cleaningRecords,
+  currentMonthCleaningRecords,
   apartments,
   clients,
 }: CleaningListProps) {
@@ -57,6 +58,12 @@ export function CleaningList({
 
   return (
     <div className="overflow-auto">
+      <div className="mb-4">
+        <h2 className="text-lg font-semibold">今月の清掃記録</h2>
+        <p className="text-sm text-muted-foreground">
+          {dayjs().format("YYYY年MM月")}の清掃記録
+        </p>
+      </div>
       <Table>
         <TableHeader>
           <TableRow>
@@ -73,14 +80,14 @@ export function CleaningList({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {cleaningRecords.length === 0 ? (
+          {currentMonthCleaningRecords.length === 0 ? (
             <TableRow>
               <TableCell colSpan={7} className="text-center h-24">
-                清掃記録がありません
+                今月の清掃記録がありません
               </TableCell>
             </TableRow>
           ) : (
-            cleaningRecords.map((record) => (
+            currentMonthCleaningRecords.map((record) => (
               <TableRow key={record.id}>
                 {/* ID列はモバイルでは非表示 */}
                 <TableCell className="hidden md:table-cell">

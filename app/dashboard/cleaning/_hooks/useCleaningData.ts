@@ -1,13 +1,19 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Apartment, Client } from "@prisma/client";
-import {
-  fetchCleaningRecordsAction,
-  fetchApartmentsAction,
-  fetchClientsAction,
-} from "../actions";
-import { CleaningRecordWithRelations, FetchResult } from "../types";
+import axios from "axios";
+import { CleaningRecordWithRelations } from "../types";
 import { useCleaningOperations } from "../_components/cleaning-operations-provider";
+
+/**
+ * 今月の日付範囲を取得する
+ */
+const getCurrentMonthRange = () => {
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  return { startOfMonth, endOfMonth };
+};
 
 /**
  * 清掃データを取得・管理するためのカスタムフック
@@ -27,21 +33,6 @@ export function useCleaningData() {
   const { refreshCounter, isLoading, stopLoading } = useCleaningOperations();
 
   /**
-   * 結果を処理し、成功時にデータをセット、失敗時にはエラーをスロー
-   */
-  const handleFetchResult = <T>(
-    result: FetchResult<T>,
-    setter: (data: T) => void,
-    errorMessage: string
-  ) => {
-    if (result.success && result.data) {
-      setter(result.data);
-    } else {
-      throw new Error(result.error || errorMessage);
-    }
-  };
-
-  /**
    * すべてのデータを取得する
    */
   const loadData = async (shouldStopLoadingAfter = false) => {
@@ -49,39 +40,22 @@ export function useCleaningData() {
       setLoading(true);
 
       // 並列でデータを取得
-      const [cleaningRecordsResult, apartmentsResult, clientsResult] =
+      const [cleaningRecordsResponse, apartmentsResponse, clientsResponse] =
         await Promise.all([
-          fetchCleaningRecordsAction(),
-          fetchApartmentsAction(),
-          fetchClientsAction(),
+          axios.get("/api/cleaning"),
+          axios.get("/api/apartments"),
+          axios.get("/api/clients"),
         ]);
 
-      // 各データの処理
-      handleFetchResult(
-        cleaningRecordsResult,
-        setCleaningRecords,
-        "清掃記録の取得に失敗しました"
-      );
-
-      handleFetchResult(
-        apartmentsResult,
-        setApartments,
-        "アパートデータの取得に失敗しました"
-      );
-
-      handleFetchResult(
-        clientsResult,
-        setClients,
-        "クライアントデータの取得に失敗しました"
-      );
-
+      setCleaningRecords(cleaningRecordsResponse.data);
+      setApartments(apartmentsResponse.data);
+      setClients(clientsResponse.data);
       setError(null);
     } catch (err) {
       const errorMessage =
         err instanceof Error
           ? err.message
           : "データの取得中にエラーが発生しました";
-
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {
@@ -108,13 +82,20 @@ export function useCleaningData() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshCounter]);
 
+  // 今月の清掃記録をフィルタリング
+  const { startOfMonth, endOfMonth } = getCurrentMonthRange();
+  const currentMonthCleaningRecords = cleaningRecords.filter((record) => {
+    const cleaningDate = new Date(record.cleaningDate);
+    return cleaningDate >= startOfMonth && cleaningDate <= endOfMonth;
+  });
+
   return {
     loading,
     error,
     cleaningRecords,
+    currentMonthCleaningRecords,
     apartments,
     clients,
-    // isOperationLoadingはexportはしているが、現在は使用しない
     isOperationLoading: isLoading,
   };
 }

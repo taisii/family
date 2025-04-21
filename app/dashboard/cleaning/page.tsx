@@ -9,8 +9,14 @@ import { useCleaningData } from "./_hooks/useCleaningData";
 
 // データ表示用コンポーネント
 function CleaningContent() {
-  const { loading, error, cleaningRecords, apartments, clients } =
-    useCleaningData();
+  const {
+    loading,
+    error,
+    cleaningRecords,
+    currentMonthCleaningRecords,
+    apartments,
+    clients,
+  } = useCleaningData();
 
   // ヘッダー部分
   const Header = () => (
@@ -41,6 +47,7 @@ function CleaningContent() {
       <Suspense fallback={<LoadingState />}>
         <CleaningList
           cleaningRecords={cleaningRecords}
+          currentMonthCleaningRecords={currentMonthCleaningRecords}
           apartments={apartments}
           clients={clients}
         />

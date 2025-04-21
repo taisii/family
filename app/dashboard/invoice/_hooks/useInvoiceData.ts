@@ -1,12 +1,8 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import axios, { AxiosError } from "axios";
 import { Apartment, Client } from "@prisma/client";
-import {
-  fetchInvoicesAction,
-  fetchClientsAction,
-  fetchApartmentsAction,
-} from "../actions";
-import { InvoiceWithDetails, FetchResult } from "../types";
+import { InvoiceWithDetails } from "../types";
 
 /**
  * 請求書データを取得・管理するためのカスタムフック
@@ -21,21 +17,6 @@ export function useInvoiceData() {
   const [apartments, setApartments] = useState<Apartment[]>([]);
 
   /**
-   * 結果を処理し、成功時にデータをセット、失敗時にはエラーをスロー
-   */
-  const handleFetchResult = <T>(
-    result: FetchResult<T>,
-    setter: (data: T) => void,
-    errorMessage: string
-  ) => {
-    if (result.success && result.data) {
-      setter(result.data);
-    } else {
-      throw new Error(result.error || errorMessage);
-    }
-  };
-
-  /**
    * すべてのデータを取得する
    */
   const loadData = async () => {
@@ -43,38 +24,31 @@ export function useInvoiceData() {
       setLoading(true);
 
       // 並列でデータを取得
-      const [invoicesResult, clientsResult, apartmentsResult] =
+      const [clientsResponse, apartmentsResponse, invoicesResponse] =
         await Promise.all([
-          fetchInvoicesAction(),
-          fetchClientsAction(),
-          fetchApartmentsAction(),
+          axios.get<Client[]>("/api/clients"),
+          axios.get<Apartment[]>("/api/apartments"),
+          axios.get<InvoiceWithDetails[]>("/api/invoices"),
         ]);
 
-      // 各データの処理
-      handleFetchResult(
-        invoicesResult,
-        setInvoices,
-        "請求書データの取得に失敗しました"
-      );
+      setInvoices(invoicesResponse.data);
+      setClients(clientsResponse.data);
+      setApartments(apartmentsResponse.data);
 
-      handleFetchResult(
-        clientsResult,
-        setClients,
-        "クライアントデータの取得に失敗しました"
-      );
-
-      handleFetchResult(
-        apartmentsResult,
-        setApartments,
-        "アパートデータの取得に失敗しました"
-      );
-
-      setError(null);
+      setError(null); // エラーがなければnullにリセット
     } catch (err) {
-      const errorMessage =
-        err instanceof Error
-          ? err.message
-          : "データの取得中にエラーが発生しました";
+      let errorMessage = "データの取得中に予期せぬエラーが発生しました";
+      if (axios.isAxiosError(err)) {
+        // Axiosのエラーの場合、サーバーからのエラーメッセージを優先
+        const axiosError = err as AxiosError<{ error?: string }>;
+        errorMessage =
+          axiosError.response?.data?.error ||
+          axiosError.message ||
+          errorMessage;
+      } else if (err instanceof Error) {
+        // その他のエラー
+        errorMessage = err.message;
+      }
 
       setError(errorMessage);
       toast.error(errorMessage);

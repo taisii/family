@@ -35,43 +35,6 @@ export async function getUserData() {
 }
 
 /**
- * 請求書一覧を取得する
- */
-export async function getInvoices() {
-  try {
-    // ユーザーデータを取得
-    const user = await getUserData();
-
-    const invoices = await prisma.invoice.findMany({
-      where: {
-        userId: user.id, // ユーザーIDでフィルタリング
-      },
-      include: {
-        client: true,
-        billingInfo: true,
-        invoiceItems: {
-          include: {
-            cleaningRecord: {
-              include: {
-                apartment: true,
-              },
-            },
-          },
-        },
-      },
-      orderBy: {
-        issueDate: "desc",
-      },
-    });
-
-    return invoices as InvoiceWithDetails[];
-  } catch (error) {
-    console.error("Error fetching invoices:", error);
-    throw new Error("請求書データの取得中にエラーが発生しました");
-  }
-}
-
-/**
  * 指定したIDの請求書を取得する
  */
 export async function getInvoiceById(
@@ -276,40 +239,8 @@ export async function createInvoice(data: CreateInvoiceData) {
   }
 }
 
-// クライアントデータを取得
-export async function getClients() {
-  const clients = await prisma.client.findMany({
-    orderBy: { name: "asc" },
-  });
-
-  return clients;
-}
-
-// アパートデータを取得
-export async function getApartments() {
-  const apartments = await prisma.apartment.findMany({
-    orderBy: { name: "asc" },
-  });
-
-  return apartments;
-}
-
 // クライアントコンポーネントから呼び出せるアクション
-export async function fetchInvoicesAction() {
-  try {
-    const invoices = await getInvoices();
-    return { success: true, data: invoices };
-  } catch (error) {
-    console.error("Error fetching invoices:", error);
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "請求書データの取得に失敗しました",
-    };
-  }
-}
+// fetchInvoicesAction は削除されました (APIルート /api/invoices を使用)
 
 export async function fetchInvoiceByIdAction(id: number) {
   try {
@@ -323,38 +254,6 @@ export async function fetchInvoiceByIdAction(id: number) {
         error instanceof Error
           ? error.message
           : "請求書データの取得に失敗しました",
-    };
-  }
-}
-
-export async function fetchClientsAction() {
-  try {
-    const clients = await getClients();
-    return { success: true, data: clients };
-  } catch (error) {
-    console.error("Error fetching clients:", error);
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "クライアントデータの取得に失敗しました",
-    };
-  }
-}
-
-export async function fetchApartmentsAction() {
-  try {
-    const apartments = await getApartments();
-    return { success: true, data: apartments };
-  } catch (error) {
-    console.error("Error fetching apartments:", error);
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "アパートメントデータの取得に失敗しました",
     };
   }
 }
