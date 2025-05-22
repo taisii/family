@@ -3,7 +3,45 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { getUserData } from "../cleaning/actions";
+import { getCurrentAuthenticatedUserData } from "@/service/user";
+
+// Helper function to fetch user data
+async function getCurrentUserData(): Promise<{ id: number; role: string }> {
+  try {
+    const userData = await getCurrentAuthenticatedUserData({
+      id: true,
+      role: true,
+    });
+
+    if (
+      !userData ||
+      typeof userData.id !== "number" ||
+      typeof userData.role !== "string"
+    ) {
+      console.error(
+        "User data from service is invalid or ID/role is missing:",
+        userData
+      );
+      throw new Error(
+        "取得したユーザーデータが無効です。IDまたはロールがありません。"
+      );
+    }
+    return { id: userData.id, role: userData.role };
+  } catch (error) {
+    console.error("Failed to fetch user data from service:", error);
+    if (error instanceof Error && error.message === "SESSION_NOT_FOUND") {
+      // Handle session not found error specifically if needed, e.g., by redirecting
+      // For now, rethrow a generic error or a more specific one for the action layer
+      throw new Error("認証されていません。ログインしてください。");
+    }
+    // Rethrow a generic error or the original error message
+    throw new Error(
+      `ユーザーデータの取得に失敗しました: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
+  }
+}
 
 type CreateBillingInfoParams = {
   name: string;
@@ -54,7 +92,7 @@ export async function createBillingInfo(params: CreateBillingInfoParams) {
 
   try {
     // ユーザーデータを取得
-    const user = await getUserData();
+    const user = await getCurrentUserData();
 
     // isDefaultがtrueの場合、既存のデフォルト設定をfalseにする
     if (isDefault) {
@@ -119,7 +157,7 @@ export async function updateBillingInfo(params: UpdateBillingInfoParams) {
 
   try {
     // ユーザーデータを取得
-    const user = await getUserData();
+    const user = await getCurrentUserData();
 
     // isDefaultがtrueの場合、他のデフォルト設定をfalseにする
     if (isDefault) {
@@ -175,7 +213,7 @@ export async function deleteBillingInfo(
 ) {
   try {
     // ユーザーデータを取得
-    const user = await getUserData();
+    const user = await getCurrentUserData();
 
     // ユーザーに紐づく請求情報のみ削除可能
     await prisma.billingInfo.delete({
@@ -201,7 +239,7 @@ export async function deleteBillingInfo(
 export async function getBillingInfos() {
   try {
     // ユーザーデータを取得
-    const user = await getUserData();
+    const user = await getCurrentUserData();
 
     const billingInfos = await prisma.billingInfo.findMany({
       where: {
