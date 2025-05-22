@@ -1,10 +1,6 @@
 import useSWR from "swr";
 import { Client, Apartment } from "@prisma/client";
-// fetchApartmentsAction, fetchClientsAction のインポートは不要になる
-// import { fetchApartmentsAction, fetchClientsAction } from "../actions";
-// useApartmentOperations のインポートも不要になる
-// import { useApartmentOperations } from "../_components/apartment-operations-provider";
-import { fetchApartments, fetchClients } from "@/lib/fetchers"; // 作成したフェッチャーをインポート
+import { fetchApartments, fetchClients } from "@/lib/fetchers";
 
 // APIエンドポイントのキー (このフックで取得するデータのまとまりを表す)
 const APARTMENT_PAGE_DATA_KEY = "/api/apartment-page-data";
