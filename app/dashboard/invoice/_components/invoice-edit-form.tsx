@@ -1,6 +1,6 @@
 "use client";
 
-import { InvoiceWithDetails } from "../types";
+import { Client } from "@prisma/client";
 import {
   Form,
   FormField,
@@ -17,7 +17,7 @@ import { InvoiceFormStandardItems } from "./invoice-form-standard-items";
 import { CleaningRecordsTable } from "./cleaning-records-table";
 import { LoadingState } from "@/components/common";
 import { Separator } from "@/components/ui/separator";
-import { Client } from "@prisma/client";
+import { InvoiceWithDetails } from "../types";
 
 /**
  * 請求書編集フォームコンポーネント
@@ -38,7 +38,6 @@ export default function InvoiceEditForm({
     billingInfos,
     standardItems,
     selectedStandardItems,
-    onBillingMonthChange,
     handleRecordSelection,
     addStandardItem,
     removeStandardItem,
@@ -54,9 +53,7 @@ export default function InvoiceEditForm({
           form={form}
           clients={clients}
           isLoading={isLoading}
-          onClientChange={() => {}} // 編集時はクライアント変更不可
-          onBillingMonthChange={onBillingMonthChange}
-          isEditing={true}
+          isEditing
         />
 
         <Separator className="my-6" />
@@ -102,34 +99,34 @@ export default function InvoiceEditForm({
                     isLoading={isLoading}
                     onRecordSelection={handleRecordSelection}
                   />
-
-                  {/* バリデーションメッセージ */}
-                  {selectedRecords.length === 0 &&
-                    selectedStandardItems.length === 0 && (
+                  {form.formState.errors.cleaningRecordIds &&
+                    selectedRecords.length === 0 &&
+                    selectedStandardItems.length === 0 && ( // 両方空の場合のみエラー表示
                       <FormMessage>
-                        清掃記録か標準項目のいずれかを選択してください
+                        {form.formState.errors.cleaningRecordIds.message ||
+                          "清掃記録か標準項目のいずれかを選択してください"}
                       </FormMessage>
                     )}
-
-                  {/* 請求書更新ボタン */}
-                  <div className="flex justify-end mt-6">
-                    <Button
-                      type="submit"
-                      size="lg"
-                      disabled={
-                        isLoading ||
-                        (selectedRecords.length === 0 &&
-                          selectedStandardItems.length === 0)
-                      }
-                    >
-                      {isLoading ? "処理中..." : "請求書を更新する"}
-                    </Button>
-                  </div>
                 </div>
               )}
             </FormItem>
           )}
         />
+
+        {/* 請求書更新ボタン */}
+        <div className="flex justify-end mt-6">
+          <Button
+            type="submit"
+            size="lg"
+            disabled={
+              isLoading ||
+              (selectedRecords.length === 0 &&
+                selectedStandardItems.length === 0)
+            }
+          >
+            {isLoading ? "処理中..." : "請求書を更新する"}
+          </Button>
+        </div>
       </form>
     </Form>
   );

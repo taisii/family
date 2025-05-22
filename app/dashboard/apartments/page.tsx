@@ -4,10 +4,6 @@ import { Suspense, useEffect } from "react";
 import { Client } from "@prisma/client";
 import { ApartmentList } from "./_components/apartment-list";
 import { AddApartmentButton } from "./_components/add-apartment-button";
-import {
-  ApartmentOperationsProvider,
-  useApartmentOperations,
-} from "./_components/apartment-operations-provider";
 import { useApartmentData } from "./_hooks/useApartmentData";
 import { ErrorState, LoadingState } from "@/components/common";
 import { useUserRole } from "@/app/hooks/useUserRole";
@@ -36,7 +32,6 @@ function ApartmentHeader({ clients }: { clients: Client[] }) {
 function ApartmentsContent() {
   const { loading, error, apartments, clients, refreshData } =
     useApartmentData();
-  const { isLoading } = useApartmentOperations();
   const { isAdmin, isLoading: isRoleLoading } = useUserRole();
   const router = useRouter();
 
@@ -63,7 +58,7 @@ function ApartmentsContent() {
   }
 
   // データ読み込み中（初回）
-  if (loading && !isLoading) {
+  if (loading) {
     return (
       <>
         <ApartmentHeader clients={clients} />
@@ -72,7 +67,7 @@ function ApartmentsContent() {
     );
   }
 
-  // 通常表示（操作中はApartmentOperationsProviderのオーバーレイが表示される）
+  // 通常表示
   return (
     <>
       <ApartmentHeader clients={clients} />
@@ -89,9 +84,7 @@ function ApartmentsContent() {
 export default function ApartmentsPage() {
   return (
     <div className="container mx-auto px-4 py-10">
-      <ApartmentOperationsProvider>
-        <ApartmentsContent />
-      </ApartmentOperationsProvider>
+      <ApartmentsContent />
     </div>
   );
 }

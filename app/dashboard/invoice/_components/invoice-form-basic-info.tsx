@@ -32,8 +32,6 @@ interface InvoiceFormBasicInfoProps<
   form: UseFormReturn<TFormValues>;
   clients: Client[];
   isLoading: boolean;
-  onClientChange: (clientId: string) => void;
-  onBillingMonthChange: (month: string) => void;
   isEditing?: boolean; // 編集モードかどうかのフラグ
 }
 
@@ -47,8 +45,6 @@ export function InvoiceFormBasicInfo<
   form,
   clients,
   isLoading,
-  onClientChange,
-  onBillingMonthChange,
   isEditing = false, // デフォルトは新規作成モード
 }: InvoiceFormBasicInfoProps<TFormValues>) {
   return (
@@ -62,9 +58,6 @@ export function InvoiceFormBasicInfo<
             <Select
               onValueChange={(value) => {
                 field.onChange(value);
-                if (!isEditing) {
-                  onClientChange(value);
-                }
               }}
               value={field.value}
               disabled={isLoading || isEditing} // 編集モードの場合は無効化
@@ -96,7 +89,6 @@ export function InvoiceFormBasicInfo<
             <Select
               onValueChange={(value) => {
                 field.onChange(value);
-                onBillingMonthChange(value);
               }}
               value={field.value}
               disabled={isLoading}

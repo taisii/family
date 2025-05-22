@@ -5,14 +5,19 @@ import { z } from "zod";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  getUnbilledCleaningRecords,
-  createInvoice,
-  fetchBillingInfosAction,
-  fetchStandardItemsAction,
-} from "../actions";
+import useSWR, { mutate as globalMutateSWR } from "swr";
+import { createInvoice } from "../actions";
 import { CleaningRecordWithApartment } from "../_components/cleaning-records-table";
 import { BillingInfo, StandardItem } from "@prisma/client";
+import {
+  fetchBillingInfos,
+  fetchStandardItems,
+  fetchUnbilledCleaningRecords,
+} from "@/lib/fetchers";
+
+// APIキーの定義
+const BILLING_INFOS_KEY = "/api/billing-infos";
+const STANDARD_ITEMS_KEY = "/api/standard-items";
 
 // 標準項目の選択用インターフェース
 interface SelectedStandardItem {
@@ -56,12 +61,21 @@ export function useInvoiceCreation() {
   >([]);
   const [selectedRecords, setSelectedRecords] = useState<string[]>([]);
   const [totalAmount, setTotalAmount] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
-  const [billingInfos, setBillingInfos] = useState<BillingInfo[]>([]);
-  const [standardItems, setStandardItems] = useState<StandardItem[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [selectedStandardItems, setSelectedStandardItems] = useState<
     SelectedStandardItem[]
   >([]);
+
+  // SWRで請求元情報を取得
+  const { data: billingInfos, error: billingInfosError } = useSWR<
+    BillingInfo[]
+  >(BILLING_INFOS_KEY, fetchBillingInfos);
+
+  // SWRで標準項目を取得
+  const { data: standardItems, error: standardItemsError } = useSWR<
+    StandardItem[]
+  >(STANDARD_ITEMS_KEY, fetchStandardItems);
 
   // 前月をデフォルト値として設定
   const prevMonth = dayjs().subtract(1, "month").format("YYYYMM");
@@ -76,119 +90,85 @@ export function useInvoiceCreation() {
     },
   });
 
-  // コンポーネントマウント時に請求元情報と標準項目を取得
+  // 請求元情報のデフォルト値を設定
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setIsLoading(true);
-
-        // 請求元情報を取得
-        const billingInfoResult = await fetchBillingInfosAction();
-        if (billingInfoResult.success && billingInfoResult.data) {
-          setBillingInfos(billingInfoResult.data);
-
-          // デフォルトの請求元情報を設定
-          const defaultBillingInfo = billingInfoResult.data.find(
-            (info) => info.isDefault
-          );
-          if (defaultBillingInfo) {
-            form.setValue("billingInfoId", defaultBillingInfo.id.toString());
-          }
-        }
-
-        // 標準項目を取得
-        const standardItemsResult = await fetchStandardItemsAction();
-        if (standardItemsResult.success && standardItemsResult.data) {
-          setStandardItems(standardItemsResult.data);
-        }
-      } catch (error) {
-        console.error("Error fetching initial data:", error);
-        toast.error("初期データの取得中にエラーが発生しました");
-      } finally {
-        setIsLoading(false);
+    if (billingInfos) {
+      const defaultBillingInfo = billingInfos.find((info) => info.isDefault);
+      if (defaultBillingInfo) {
+        form.setValue("billingInfoId", defaultBillingInfo.id.toString());
       }
-    };
+    }
+  }, [billingInfos, form]);
 
-    fetchData();
-  }, [form]);
+  // エラーハンドリング
+  useEffect(() => {
+    if (billingInfosError) {
+      toast.error(
+        billingInfosError.message || "請求元情報の取得に失敗しました"
+      );
+    }
+    if (standardItemsError) {
+      toast.error(standardItemsError.message || "標準項目の取得に失敗しました");
+    }
+  }, [billingInfosError, standardItemsError]);
 
   // クライアント選択時に該当する未請求清掃記録を取得
-  const onClientChange = async (clientId: string) => {
-    if (!clientId) return;
+  const selectedClientId = form.watch("clientId");
+  const selectedBillingMonth = form.watch("billingMonth");
 
-    try {
-      setIsLoading(true);
-      const records = await getUnbilledCleaningRecords(
-        parseInt(clientId),
-        form.getValues().billingMonth
-      );
-      setCleaningRecords(records as CleaningRecordWithApartment[]);
+  const unbilledRecordsKey =
+    selectedClientId && selectedBillingMonth
+      ? `/api/unbilled-records/${selectedClientId}/${selectedBillingMonth}`
+      : null;
 
-      // デフォルトですべての記録を選択
-      const recordIds = records.map((r) => r.id.toString());
+  const {
+    data: fetchedUnbilledRecords,
+    error: unbilledRecordsError,
+    isLoading: isLoadingUnbilledRecords,
+  } = useSWR<CleaningRecordWithApartment[]>(
+    unbilledRecordsKey,
+    fetchUnbilledCleaningRecords
+  );
+
+  useEffect(() => {
+    if (fetchedUnbilledRecords) {
+      setCleaningRecords(fetchedUnbilledRecords);
+      const recordIds = fetchedUnbilledRecords.map((r) => r.id.toString());
       setSelectedRecords(recordIds);
       form.setValue("cleaningRecordIds", recordIds);
-
-      // 合計金額を計算
-      calculateTotal(
-        records as CleaningRecordWithApartment[],
-        recordIds,
-        selectedStandardItems
-      );
-    } catch (error) {
-      console.error("Error fetching unbilled records:", error);
-      toast.error("清掃記録の取得中にエラーが発生しました");
-    } finally {
-      setIsLoading(false);
+      calculateTotal(fetchedUnbilledRecords, recordIds, selectedStandardItems);
+    } else if (!isLoadingUnbilledRecords && unbilledRecordsKey) {
+      setCleaningRecords([]);
+      setSelectedRecords([]);
+      form.setValue("cleaningRecordIds", []);
+      calculateTotal([], [], selectedStandardItems);
     }
-  };
+  }, [
+    fetchedUnbilledRecords,
+    form,
+    selectedStandardItems,
+    isLoadingUnbilledRecords,
+    unbilledRecordsKey,
+  ]);
 
-  // 請求月変更時にも記録を再取得
-  const onBillingMonthChange = async (month: string) => {
-    const clientId = form.getValues().clientId;
-    if (!clientId) return;
-
-    try {
-      setIsLoading(true);
-      const records = await getUnbilledCleaningRecords(
-        parseInt(clientId),
-        month
+  useEffect(() => {
+    if (unbilledRecordsError) {
+      toast.error(
+        unbilledRecordsError.message || "未請求記録の取得に失敗しました"
       );
-      setCleaningRecords(records as CleaningRecordWithApartment[]);
-
-      // 選択をリセット
-      const recordIds = records.map((r) => r.id.toString());
-      setSelectedRecords(recordIds);
-      form.setValue("cleaningRecordIds", recordIds);
-
-      // 合計金額を計算
-      calculateTotal(
-        records as CleaningRecordWithApartment[],
-        recordIds,
-        selectedStandardItems
-      );
-    } catch (error) {
-      console.error("Error fetching unbilled records:", error);
-      toast.error("清掃記録の取得中にエラーが発生しました");
-    } finally {
-      setIsLoading(false);
     }
-  };
+  }, [unbilledRecordsError]);
 
   // 清掃記録の選択状態変更時
   const handleRecordSelection = (recordId: string, checked: boolean) => {
     let newSelectedRecords;
-
     if (checked) {
       newSelectedRecords = [...selectedRecords, recordId];
     } else {
       newSelectedRecords = selectedRecords.filter((id) => id !== recordId);
     }
-
     setSelectedRecords(newSelectedRecords);
     form.setValue("cleaningRecordIds", newSelectedRecords);
-
-    // 合計金額を再計算
     calculateTotal(cleaningRecords, newSelectedRecords, selectedStandardItems);
   };
 
@@ -200,12 +180,9 @@ export function useInvoiceCreation() {
       unitPrice: standardItem.defaultPrice,
       amount: 1,
     };
-
     const updatedItems = [...selectedStandardItems, newItem];
     setSelectedStandardItems(updatedItems);
     form.setValue("standardItems", updatedItems);
-
-    // 合計金額を再計算
     calculateTotal(cleaningRecords, selectedRecords, updatedItems);
   };
 
@@ -215,8 +192,6 @@ export function useInvoiceCreation() {
     updatedItems.splice(index, 1);
     setSelectedStandardItems(updatedItems);
     form.setValue("standardItems", updatedItems);
-
-    // 合計金額を再計算
     calculateTotal(cleaningRecords, selectedRecords, updatedItems);
   };
 
@@ -231,11 +206,8 @@ export function useInvoiceCreation() {
       ...updatedItems[index],
       [field]: typeof value === "string" ? parseFloat(value) || 0 : value,
     };
-
     setSelectedStandardItems(updatedItems);
     form.setValue("standardItems", updatedItems);
-
-    // 合計金額を再計算
     calculateTotal(cleaningRecords, selectedRecords, updatedItems);
   };
 
@@ -243,19 +215,15 @@ export function useInvoiceCreation() {
   const calculateTotal = (
     records: CleaningRecordWithApartment[],
     selectedIds: string[],
-    standardItems: SelectedStandardItem[] = []
+    currentStandardItems: SelectedStandardItem[] = []
   ) => {
-    // 清掃記録の合計
     const cleaningTotal = records
       .filter((record) => selectedIds.includes(record.id.toString()))
       .reduce((sum, record) => sum + record.amount, 0);
-
-    // 標準項目の合計
-    const standardItemsTotal = standardItems.reduce(
+    const standardItemsTotal = currentStandardItems.reduce(
       (sum, item) => sum + item.unitPrice * item.amount,
       0
     );
-
     setTotalAmount(cleaningTotal + standardItemsTotal);
   };
 
@@ -268,14 +236,11 @@ export function useInvoiceCreation() {
       toast.error("請求対象の清掃記録または標準項目を選択してください");
       return;
     }
-
+    setIsSubmitting(true);
     try {
-      setIsLoading(true);
-      // 選択された清掃記録IDを数値に変換
       const cleaningRecordIds = values.cleaningRecordIds.map((id) =>
         parseInt(id)
       );
-
       await createInvoice({
         clientId: parseInt(values.clientId),
         billingMonth: values.billingMonth,
@@ -288,28 +253,26 @@ export function useInvoiceCreation() {
           : undefined,
         standardItems: values.standardItems || [],
       });
-
       toast.success("請求書を作成しました");
+      await globalMutateSWR("/api/invoices"); // 請求書一覧のSWRキャッシュを再検証
       router.push("/dashboard/invoice");
     } catch (error) {
       console.error("Error creating invoice:", error);
       toast.error("請求書の作成中にエラーが発生しました");
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   };
 
   return {
     form,
-    isLoading,
+    isLoading: isLoadingUnbilledRecords || isSubmitting,
     cleaningRecords,
     selectedRecords,
     totalAmount,
-    billingInfos,
-    standardItems,
+    billingInfos: billingInfos ?? [],
+    standardItems: standardItems ?? [],
     selectedStandardItems,
-    onClientChange,
-    onBillingMonthChange,
     handleRecordSelection,
     addStandardItem,
     removeStandardItem,

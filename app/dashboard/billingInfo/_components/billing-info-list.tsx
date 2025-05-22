@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Edit, Trash2, Star } from "lucide-react";
-import { useBillingInfoOperations } from "./billing-info-operations-provider";
 import { Badge } from "@/components/ui/badge";
 import { BillingInfoForm } from "./billing-info-form";
 import { DeleteBillingInfoDialog } from "./delete-billing-info-dialog";
@@ -30,7 +29,6 @@ export function BillingInfoList({ billingInfos }: BillingInfoListProps) {
     useState<BillingInfo | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const { triggerRefresh } = useBillingInfoOperations();
 
   // 空の場合のUI
   if (billingInfos.length === 0) {
@@ -62,13 +60,11 @@ export function BillingInfoList({ billingInfos }: BillingInfoListProps) {
     setSelectedBillingInfo(null);
   };
 
-  const handleFormSubmit = () => {
-    triggerRefresh();
+  const handleFormSubmitSuccess = () => {
     handleFormClose();
   };
 
   const handleDeleteConfirm = () => {
-    triggerRefresh();
     handleDeleteDialogClose();
   };
 
@@ -148,7 +144,7 @@ export function BillingInfoList({ billingInfos }: BillingInfoListProps) {
           <BillingInfoForm
             isOpen={isFormOpen}
             onClose={handleFormClose}
-            onSubmit={handleFormSubmit}
+            onSubmitSuccess={handleFormSubmitSuccess}
             billingInfo={selectedBillingInfo}
           />
 

@@ -14,8 +14,7 @@ import {
 import { deleteApartment } from "../actions";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useApartmentOperations } from "./apartment-operations-provider";
+import { useApartmentData } from "../_hooks/useApartmentData";
 
 type DeleteApartmentDialogProps = {
   isOpen: boolean;
@@ -28,19 +27,12 @@ export function DeleteApartmentDialog({
   onClose,
   apartment,
 }: DeleteApartmentDialogProps) {
-  const router = useRouter();
-  const { startLoading, stopLoading, triggerRefresh } =
-    useApartmentOperations();
+  const { refreshData } = useApartmentData();
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
+    setIsDeleting(true);
     try {
-      setIsDeleting(true);
-
-      // ダイアログを閉じてローディング状態を開始
-      onClose();
-      startLoading();
-
       // 削除処理を実行
       await deleteApartment(apartment.id);
 
@@ -48,29 +40,27 @@ export function DeleteApartmentDialog({
       toast.success("アパートを削除しました");
 
       // データをリフレッシュして最新の状態にする
-      router.refresh();
+      await refreshData(); // SWRキャッシュを再検証
 
-      // リフレッシュをトリガーしてデータ再取得を開始
-      console.log("Delete dialog: triggering data refresh");
-      triggerRefresh();
-
-      // isDeletingはここで即時解除
-      setIsDeleting(false);
-
+      onClose(); // 成功時にダイアログを閉じる
     } catch (error) {
       console.error("Error deleting apartment:", error);
-      toast.error("エラーが発生しました");
-
-      // エラー時は両方の状態を解除
+      toast.error(
+        error instanceof Error ? error.message : "エラーが発生しました"
+      );
+    } finally {
       setIsDeleting(false);
-      stopLoading();
     }
   };
 
   return (
     <Dialog
       open={isOpen}
-      onOpenChange={(open) => !isDeleting && !open && onClose()}
+      onOpenChange={(open) => {
+        if (!isDeleting && !open) {
+          onClose();
+        }
+      }}
     >
       <DialogContent className="sm:max-w-[425px] max-w-[95vw] p-4 sm:p-6">
         <DialogHeader>

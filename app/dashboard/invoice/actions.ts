@@ -3,36 +3,13 @@
 import prisma from "@/lib/prisma";
 import { InvoiceWithDetails } from "./types";
 import { CleaningRecord } from "@prisma/client";
-import { auth } from "@/auth";
+import {
+  getCurrentAuthenticatedUser,
+  SessionNotFoundError,
+  UserNotFoundError,
+  DatabaseError,
+} from "@/service/user";
 import { revalidatePath } from "next/cache";
-
-// ユーザーデータを取得
-export async function getUserData() {
-  const session = await auth();
-
-  if (!session || !session.user) {
-    throw new Error("認証されていません");
-  }
-
-  // Googleプロバイダーの場合、emailをgoogleIdとして使用
-  const googleId = session.user.email;
-
-  if (!googleId) {
-    throw new Error("ユーザー識別子が見つかりません");
-  }
-
-  // ユーザーを検索
-  const user = await prisma.user.findUnique({
-    where: { googleId },
-  });
-
-  if (!user) {
-    console.error(`認証済みですが、ユーザーが見つかりません: ${googleId}`);
-    throw new Error("ユーザーデータが見つかりません。再ログインしてください。");
-  }
-
-  return user;
-}
 
 /**
  * 指定したIDの請求書を取得する
@@ -41,13 +18,12 @@ export async function getInvoiceById(
   id: number
 ): Promise<InvoiceWithDetails | null> {
   try {
-    // ユーザーデータを取得
-    const user = await getUserData();
+    const user = await getCurrentAuthenticatedUser();
 
     const invoice = await prisma.invoice.findFirst({
       where: {
         id,
-        userId: user.id, // ユーザーIDでフィルタリング
+        userId: user.id,
       },
       include: {
         client: true,
@@ -59,6 +35,7 @@ export async function getInvoiceById(
                 apartment: true,
               },
             },
+            standardItem: true,
           },
         },
       },
@@ -67,6 +44,12 @@ export async function getInvoiceById(
     return invoice as InvoiceWithDetails | null;
   } catch (error) {
     console.error(`Error fetching invoice with ID ${id}:`, error);
+    if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      throw new Error("ユーザー認証に失敗しました。再度ログインしてください。");
+    }
     throw new Error("請求書データの取得中にエラーが発生しました");
   }
 }
@@ -77,16 +60,14 @@ export async function getUnbilledCleaningRecords(
   billingMonth: string
 ): Promise<CleaningRecord[]> {
   try {
-    // 請求月の開始日と終了日を計算
     const yearStr = billingMonth.substring(0, 4);
     const monthStr = billingMonth.substring(4, 6);
     const year = parseInt(yearStr);
-    const month = parseInt(monthStr) - 1; // JavaScriptの月は0-11
+    const month = parseInt(monthStr) - 1;
 
     const startDate = new Date(year, month, 1);
     const endDate = new Date(year, month + 1, 0);
 
-    // 未請求の清掃記録を取得（請求書アイテムに関連づけられていないもの）
     const records = await prisma.cleaningRecord.findMany({
       where: {
         clientId,
@@ -96,7 +77,7 @@ export async function getUnbilledCleaningRecords(
         },
         isCancelled: false,
         invoiceItems: {
-          none: {}, // 請求書アイテムに関連づけられていない
+          none: {},
         },
       },
       include: {
@@ -114,7 +95,6 @@ export async function getUnbilledCleaningRecords(
   }
 }
 
-// 請求書作成インターフェース
 interface CreateInvoiceData {
   clientId: number;
   billingMonth: string;
@@ -122,26 +102,21 @@ interface CreateInvoiceData {
   memo: string | null;
   cleaningRecordIds: number[];
   totalAmount: number;
-  billingInfoId?: number; // 請求元情報ID（オプション）
+  billingInfoId?: number;
   standardItems?: Array<{
-    id: number;
+    id: number; // standardItemId
     description: string;
     unitPrice: number;
-    amount: number;
+    amount: number; // quantity
   }>;
 }
 
-// 請求書作成アクション
 export async function createInvoice(data: CreateInvoiceData) {
   try {
-    // ユーザーデータを取得
-    const user = await getUserData();
+    const user = await getCurrentAuthenticatedUser();
 
-    // トランザクションで処理（請求書作成と請求書アイテム作成を原子的に行う）
-    // タイムアウトを30秒に延長（デフォルトは5秒）
     const result = await prisma.$transaction(
       async (tx) => {
-        // 請求書を作成
         const invoice = await tx.invoice.create({
           data: {
             clientId: data.clientId,
@@ -150,11 +125,10 @@ export async function createInvoice(data: CreateInvoiceData) {
             issueDate: data.issueDate,
             totalAmount: data.totalAmount,
             memo: data.memo,
-            billingInfoId: data.billingInfoId, // 請求元情報IDを設定
+            billingInfoId: data.billingInfoId,
           },
         });
 
-        // 選択された清掃記録の詳細情報を取得
         const cleaningRecords = await tx.cleaningRecord.findMany({
           where: {
             id: {
@@ -166,7 +140,6 @@ export async function createInvoice(data: CreateInvoiceData) {
           },
         });
 
-        // 請求書アイテムを作成 (清掃記録分)
         for (const record of cleaningRecords) {
           await tx.invoiceItem.create({
             data: {
@@ -174,13 +147,12 @@ export async function createInvoice(data: CreateInvoiceData) {
               cleaningRecordId: record.id,
               itemType: "cleaning",
               description: record.apartment.name,
-              unitPrice: record.amount,
-              amount: 1,
+              unitPrice: record.amount, // Assuming record.amount is the unit price for cleaning
+              amount: 1, // Assuming quantity is 1 for cleaning records
             },
           });
         }
 
-        // 標準項目がある場合は追加
         if (data.standardItems && data.standardItems.length > 0) {
           for (const item of data.standardItems) {
             await tx.invoiceItem.create({
@@ -195,20 +167,18 @@ export async function createInvoice(data: CreateInvoiceData) {
             });
           }
         }
-
-        // 作成した請求書の情報を返す（追加のクエリではなく作成済みのデータを使用）
         return invoice;
       },
       {
-        timeout: 30000, // 30秒のタイムアウト
+        timeout: 30000,
       }
     );
 
-    // トランザクション外で関連情報を含めて請求書を取得
     const invoiceWithDetails = await prisma.invoice.findUnique({
       where: { id: result.id },
       include: {
         client: true,
+        billingInfo: true,
         invoiceItems: {
           include: {
             cleaningRecord: {
@@ -216,6 +186,7 @@ export async function createInvoice(data: CreateInvoiceData) {
                 apartment: true,
               },
             },
+            standardItem: true,
           },
         },
       },
@@ -229,18 +200,23 @@ export async function createInvoice(data: CreateInvoiceData) {
     return { success: true, data: invoiceWithDetails as InvoiceWithDetails };
   } catch (error) {
     console.error("Error creating invoice:", error);
+    let errorMessage = "請求書の作成中にエラーが発生しました";
+    if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      errorMessage = "ユーザー認証に失敗しました。再度ログインしてください。";
+    } else if (error instanceof DatabaseError) {
+      errorMessage = `データベースエラー: ${error.message}`;
+    } else if (error instanceof Error) {
+      errorMessage = error.message;
+    }
     return {
       success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "請求書の作成中にエラーが発生しました",
+      error: errorMessage,
     };
   }
 }
-
-// クライアントコンポーネントから呼び出せるアクション
-// fetchInvoicesAction は削除されました (APIルート /api/invoices を使用)
 
 export async function fetchInvoiceByIdAction(id: number) {
   try {
@@ -281,29 +257,30 @@ export async function createInvoiceAction(data: CreateInvoiceData) {
   return await createInvoice(data);
 }
 
-// 利用可能な請求元情報一覧を取得
 export async function getBillingInfos() {
   try {
-    // ユーザーデータを取得
-    const user = await getUserData();
-
+    const user = await getCurrentAuthenticatedUser();
     const billingInfos = await prisma.billingInfo.findMany({
       where: {
-        userId: user.id, // ユーザーIDでフィルタリング
+        userId: user.id,
       },
       orderBy: {
-        isDefault: "desc", // デフォルトを先頭に
+        isDefault: "desc",
       },
     });
-
     return billingInfos;
   } catch (error) {
     console.error("Error fetching billing infos:", error);
+    if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      throw new Error("ユーザー認証に失敗しました。再度ログインしてください。");
+    }
     throw new Error("請求元情報の取得中にエラーが発生しました");
   }
 }
 
-// 請求元情報一覧取得アクション
 export async function fetchBillingInfosAction() {
   try {
     const billingInfos = await getBillingInfos();
@@ -320,30 +297,28 @@ export async function fetchBillingInfosAction() {
   }
 }
 
-// StandardItemを取得するための関数
 export async function getStandardItems() {
   try {
-    // ユーザーデータを取得
-    const user = await getUserData();
-
+    const user = await getCurrentAuthenticatedUser();
     const standardItems = await prisma.standardItem.findMany({
       where: {
-        userId: user.id, // ユーザーIDでフィルタリング
+        userId: user.id,
       },
-      orderBy: [
-        { isActive: "desc" }, // アクティブなものを先頭に
-        { name: "asc" }, // 名前でソート
-      ],
+      orderBy: [{ isActive: "desc" }, { name: "asc" }],
     });
-
     return standardItems;
   } catch (error) {
     console.error("Error fetching standard items:", error);
+    if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      throw new Error("ユーザー認証に失敗しました。再度ログインしてください。");
+    }
     throw new Error("標準項目の取得中にエラーが発生しました");
   }
 }
 
-// StandardItem一覧取得アクション
 export async function fetchStandardItemsAction() {
   try {
     const standardItems = await getStandardItems();
@@ -358,7 +333,6 @@ export async function fetchStandardItemsAction() {
   }
 }
 
-// 請求書更新インターフェース
 interface UpdateInvoiceData {
   id: number;
   billingMonth: string;
@@ -366,22 +340,19 @@ interface UpdateInvoiceData {
   memo: string | null;
   cleaningRecordIds: number[];
   totalAmount: number;
-  billingInfoId?: number; // 請求元情報ID（オプション）
+  billingInfoId?: number;
   standardItems?: Array<{
-    id: number;
+    id: number; // standardItemId
     description: string;
     unitPrice: number;
-    amount: number;
+    amount: number; // quantity
   }>;
 }
 
-// 請求書更新アクション
 export async function updateInvoice(data: UpdateInvoiceData) {
   try {
-    // ユーザーデータを取得
-    const user = await getUserData();
+    const user = await getCurrentAuthenticatedUser();
 
-    // ユーザーが該当する請求書の所有者か確認
     const existingInvoice = await prisma.invoice.findFirst({
       where: {
         id: data.id,
@@ -393,10 +364,8 @@ export async function updateInvoice(data: UpdateInvoiceData) {
       throw new Error("更新権限がないか、請求書が見つかりません");
     }
 
-    // トランザクションで処理（請求書更新と請求書アイテム更新を原子的に行う）
     const result = await prisma.$transaction(
       async (tx) => {
-        // 請求書を更新
         const invoice = await tx.invoice.update({
           where: {
             id: data.id,
@@ -410,14 +379,12 @@ export async function updateInvoice(data: UpdateInvoiceData) {
           },
         });
 
-        // 既存の請求書アイテムを削除
         await tx.invoiceItem.deleteMany({
           where: {
             invoiceId: invoice.id,
           },
         });
 
-        // 選択された清掃記録の詳細情報を取得
         const cleaningRecords = await tx.cleaningRecord.findMany({
           where: {
             id: {
@@ -429,7 +396,6 @@ export async function updateInvoice(data: UpdateInvoiceData) {
           },
         });
 
-        // 請求書アイテムを作成 (清掃記録分)
         for (const record of cleaningRecords) {
           await tx.invoiceItem.create({
             data: {
@@ -443,7 +409,6 @@ export async function updateInvoice(data: UpdateInvoiceData) {
           });
         }
 
-        // 標準項目がある場合は追加
         if (data.standardItems && data.standardItems.length > 0) {
           for (const item of data.standardItems) {
             await tx.invoiceItem.create({
@@ -458,20 +423,18 @@ export async function updateInvoice(data: UpdateInvoiceData) {
             });
           }
         }
-
-        // 更新した請求書の情報を返す
         return invoice;
       },
       {
-        timeout: 30000, // 30秒のタイムアウト
+        timeout: 30000,
       }
     );
 
-    // トランザクション外で関連情報を含めて請求書を取得
     const invoiceWithDetails = await prisma.invoice.findUnique({
       where: { id: result.id },
       include: {
         client: true,
+        billingInfo: true,
         invoiceItems: {
           include: {
             cleaningRecord: {
@@ -479,23 +442,30 @@ export async function updateInvoice(data: UpdateInvoiceData) {
                 apartment: true,
               },
             },
+            standardItem: true,
           },
         },
       },
     });
-
-    return invoiceWithDetails;
+    return invoiceWithDetails as InvoiceWithDetails | null;
   } catch (error) {
     console.error("Error updating invoice:", error);
+    if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      throw new Error("ユーザー認証に失敗しました。再度ログインしてください。");
+    } else if (error instanceof DatabaseError) {
+      throw new Error(`データベースエラー: ${error.message}`);
+    }
     throw new Error("請求書更新中にエラーが発生しました");
   }
 }
 
-// 請求書更新用のサーバーアクション
 export async function updateInvoiceAction(data: UpdateInvoiceData) {
   try {
     const result = await updateInvoice(data);
-    return { success: true, data: result };
+    return { success: true, data: result as InvoiceWithDetails | null };
   } catch (error) {
     console.error("Error in update invoice action:", error);
     return { success: false, error: (error as Error).message };

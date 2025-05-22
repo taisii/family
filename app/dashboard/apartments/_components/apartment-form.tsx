@@ -32,7 +32,7 @@ import { createApartment, updateApartment } from "../actions";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useApartmentOperations } from "./apartment-operations-provider";
+import { useApartmentData } from "../_hooks/useApartmentData";
 
 type ApartmentFormProps = {
   isOpen: boolean;
@@ -58,8 +58,7 @@ export function ApartmentForm({
   apartment,
 }: ApartmentFormProps) {
   const router = useRouter();
-  const { startLoading, stopLoading, triggerRefresh } =
-    useApartmentOperations();
+  const { refreshData } = useApartmentData();
   const isEditing = !!apartment;
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -94,10 +93,6 @@ export function ApartmentForm({
     setIsSubmitting(true);
 
     try {
-      // ダイアログを閉じてローディング状態を開始
-      onClose();
-      startLoading();
-
       if (isEditing && apartment) {
         // 非同期処理を実行
         await updateApartment({
@@ -123,18 +118,15 @@ export function ApartmentForm({
       router.refresh();
 
       // リフレッシュをトリガーしてデータ再取得を開始
-      console.log("Apartment form: triggering data refresh");
-      triggerRefresh();
+      console.log("Apartment form: triggering data refresh via SWR mutate");
+      await refreshData(); // SWRキャッシュを再検証
 
-      // setSubmittingはここで即時解除
-      setIsSubmitting(false);
+      onClose(); // 成功時にダイアログを閉じる
     } catch (error) {
       console.error("Error saving apartment:", error);
       toast.error("エラーが発生しました");
-
-      // エラー時は両方の状態を解除
+    } finally {
       setIsSubmitting(false);
-      stopLoading();
     }
   };
 

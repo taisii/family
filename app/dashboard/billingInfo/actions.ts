@@ -1,269 +1,208 @@
 "use server";
-
-import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { redirect } from "next/navigation";
-import { getCurrentAuthenticatedUserData } from "@/service/user";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import {
+  getCurrentAuthenticatedUser,
+  SessionNotFoundError,
+  UserNotFoundError,
+  DatabaseError,
+} from "@/service/user"; // Updated import
+import type { BillingInfo } from "@prisma/client";
 
-// Helper function to fetch user data
-async function getCurrentUserData(): Promise<{ id: number; role: string }> {
+const BillingInfoSchema = z.object({
+  name: z.string().min(1, "請求先名を入力してください。"),
+  postalCode: z.string().min(1, "郵便番号を入力してください。"),
+  address: z.string().min(1, "住所を入力してください。"),
+  billerName: z.string().min(1, "請求元名を入力してください。"),
+  billerAddress: z.string().min(1, "請求元住所を入力してください。"),
+  bankName: z.string().min(1, "銀行名を入力してください。"),
+  branchName: z.string().min(1, "支店名を入力してください。"),
+  accountType: z.string().min(1, "口座種別を入力してください。"),
+  accountNumber: z.string().min(1, "口座番号を入力してください。"),
+  accountHolder: z.string().min(1, "口座名義を入力してください。"),
+  isDefault: z.boolean().optional(),
+});
+
+export type CreateBillingInfoData = z.infer<typeof BillingInfoSchema>;
+export type UpdateBillingInfoData = CreateBillingInfoData & { id: number };
+
+// Create BillingInfo
+export async function createBillingInfo(data: CreateBillingInfoData) {
   try {
-    const userData = await getCurrentAuthenticatedUserData({
-      id: true,
-      role: true,
-    });
+    const user = await getCurrentAuthenticatedUser();
+    const validatedData = BillingInfoSchema.parse(data);
 
-    if (
-      !userData ||
-      typeof userData.id !== "number" ||
-      typeof userData.role !== "string"
-    ) {
-      console.error(
-        "User data from service is invalid or ID/role is missing:",
-        userData
-      );
-      throw new Error(
-        "取得したユーザーデータが無効です。IDまたはロールがありません。"
-      );
-    }
-    return { id: userData.id, role: userData.role };
-  } catch (error) {
-    console.error("Failed to fetch user data from service:", error);
-    if (error instanceof Error && error.message === "SESSION_NOT_FOUND") {
-      // Handle session not found error specifically if needed, e.g., by redirecting
-      // For now, rethrow a generic error or a more specific one for the action layer
-      throw new Error("認証されていません。ログインしてください。");
-    }
-    // Rethrow a generic error or the original error message
-    throw new Error(
-      `ユーザーデータの取得に失敗しました: ${
-        error instanceof Error ? error.message : String(error)
-      }`
-    );
-  }
-}
-
-type CreateBillingInfoParams = {
-  name: string;
-  postalCode: string;
-  address: string;
-  billerName: string;
-  billerAddress: string;
-  bankName: string;
-  branchName: string;
-  accountType: string;
-  accountNumber: string;
-  accountHolder: string;
-  isDefault: boolean;
-  shouldRedirect?: boolean;
-};
-
-type UpdateBillingInfoParams = {
-  id: number;
-  name: string;
-  postalCode: string;
-  address: string;
-  billerName: string;
-  billerAddress: string;
-  bankName: string;
-  branchName: string;
-  accountType: string;
-  accountNumber: string;
-  accountHolder: string;
-  isDefault: boolean;
-  shouldRedirect?: boolean;
-};
-
-export async function createBillingInfo(params: CreateBillingInfoParams) {
-  const {
-    name,
-    postalCode,
-    address,
-    billerName,
-    billerAddress,
-    bankName,
-    branchName,
-    accountType,
-    accountNumber,
-    accountHolder,
-    isDefault,
-    shouldRedirect = false,
-  } = params;
-
-  try {
-    // ユーザーデータを取得
-    const user = await getCurrentUserData();
-
-    // isDefaultがtrueの場合、既存のデフォルト設定をfalseにする
-    if (isDefault) {
+    if (validatedData.isDefault) {
       await prisma.billingInfo.updateMany({
-        where: {
-          userId: user.id,
-          isDefault: true,
-        },
-        data: {
-          isDefault: false,
-        },
+        where: { userId: user.id, isDefault: true },
+        data: { isDefault: false },
       });
     }
 
-    // 新しい請求情報を作成
-    await prisma.billingInfo.create({
+    const newBillingInfo = await prisma.billingInfo.create({
       data: {
+        ...validatedData,
         userId: user.id,
-        name,
-        postalCode,
-        address,
-        billerName,
-        billerAddress,
-        bankName,
-        branchName,
-        accountType,
-        accountNumber,
-        accountHolder,
-        isDefault,
       },
     });
-
     revalidatePath("/dashboard/billingInfo");
-
-    if (shouldRedirect) {
-      redirect("/dashboard/billingInfo");
-    }
-
-    return { success: true };
-  } catch (error) {
+    return { success: true, data: newBillingInfo };
+  } catch (error: unknown) {
     console.error("Error creating billing info:", error);
-    throw new Error("請求元情報の作成に失敗しました");
+    let errorMessage = "請求情報の作成中にエラーが発生しました。";
+    if (error instanceof z.ZodError) {
+      errorMessage = error.errors.map((e) => e.message).join(", ");
+    } else if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      errorMessage = "ユーザー認証に失敗しました。再度ログインしてください。";
+    } else if (error instanceof DatabaseError) {
+      errorMessage = `データベースエラー: ${error.message}`;
+    } else if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+    return { success: false, error: errorMessage };
   }
 }
 
-export async function updateBillingInfo(params: UpdateBillingInfoParams) {
-  const {
-    id,
-    name,
-    postalCode,
-    address,
-    billerName,
-    billerAddress,
-    bankName,
-    branchName,
-    accountType,
-    accountNumber,
-    accountHolder,
-    isDefault,
-    shouldRedirect = false,
-  } = params;
-
+// Update BillingInfo
+export async function updateBillingInfo(data: UpdateBillingInfoData) {
   try {
-    // ユーザーデータを取得
-    const user = await getCurrentUserData();
+    const user = await getCurrentAuthenticatedUser();
+    const validatedData = BillingInfoSchema.extend({ id: z.number() }).parse(
+      data
+    );
 
-    // isDefaultがtrueの場合、他のデフォルト設定をfalseにする
-    if (isDefault) {
+    const existingBillingInfo = await prisma.billingInfo.findFirst({
+      where: { id: validatedData.id, userId: user.id },
+    });
+    if (!existingBillingInfo) {
+      throw new Error("更新権限がないか、請求情報が見つかりません。");
+    }
+
+    if (validatedData.isDefault) {
       await prisma.billingInfo.updateMany({
         where: {
           userId: user.id,
           isDefault: true,
-          id: { not: id }, // 更新対象以外
+          NOT: { id: validatedData.id },
         },
-        data: {
-          isDefault: false,
-        },
+        data: { isDefault: false },
       });
     }
 
-    // 請求情報を更新
-    await prisma.billingInfo.update({
-      where: {
-        id,
-        userId: user.id, // 自分のデータのみ更新可能
-      },
+    const updatedBillingInfo = await prisma.billingInfo.update({
+      where: { id: validatedData.id },
       data: {
-        name,
-        postalCode,
-        address,
-        billerName,
-        billerAddress,
-        bankName,
-        branchName,
-        accountType,
-        accountNumber,
-        accountHolder,
-        isDefault,
+        name: validatedData.name,
+        postalCode: validatedData.postalCode,
+        address: validatedData.address,
+        billerName: validatedData.billerName,
+        billerAddress: validatedData.billerAddress,
+        bankName: validatedData.bankName,
+        branchName: validatedData.branchName,
+        accountType: validatedData.accountType,
+        accountNumber: validatedData.accountNumber,
+        accountHolder: validatedData.accountHolder,
+        isDefault: validatedData.isDefault,
       },
     });
-
     revalidatePath("/dashboard/billingInfo");
-
-    if (shouldRedirect) {
-      redirect("/dashboard/billingInfo");
-    }
-
-    return { success: true };
-  } catch (error) {
+    return { success: true, data: updatedBillingInfo };
+  } catch (error: unknown) {
     console.error("Error updating billing info:", error);
-    throw new Error("請求元情報の更新に失敗しました");
+    let errorMessage = "請求情報の更新中にエラーが発生しました。";
+    if (error instanceof z.ZodError) {
+      errorMessage = error.errors.map((e) => e.message).join(", ");
+    } else if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      errorMessage = "ユーザー認証に失敗しました。再度ログインしてください。";
+    } else if (error instanceof DatabaseError) {
+      errorMessage = `データベースエラー: ${error.message}`;
+    } else if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+    return { success: false, error: errorMessage };
   }
 }
 
-export async function deleteBillingInfo(
-  id: number,
-  shouldRedirect: boolean = false
-) {
+// Delete BillingInfo
+export async function deleteBillingInfo(id: number) {
   try {
-    // ユーザーデータを取得
-    const user = await getCurrentUserData();
+    const user = await getCurrentAuthenticatedUser();
 
-    // ユーザーに紐づく請求情報のみ削除可能
-    await prisma.billingInfo.delete({
-      where: {
-        id,
-        userId: user.id,
-      },
+    const existingBillingInfo = await prisma.billingInfo.findFirst({
+      where: { id: id, userId: user.id },
     });
-
-    revalidatePath("/dashboard/billingInfo");
-
-    if (shouldRedirect) {
-      redirect("/dashboard/billingInfo");
+    if (!existingBillingInfo) {
+      throw new Error("削除権限がないか、請求情報が見つかりません。");
     }
 
+    // Check if this billing info is used in any invoices
+    const invoiceCount = await prisma.invoice.count({
+      where: { billingInfoId: id },
+    });
+
+    if (invoiceCount > 0) {
+      throw new Error(
+        "この請求情報は請求書で使用されているため削除できません。"
+      );
+    }
+
+    await prisma.billingInfo.delete({
+      where: { id },
+    });
+    revalidatePath("/dashboard/billingInfo");
     return { success: true };
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Error deleting billing info:", error);
-    throw new Error("請求元情報の削除に失敗しました");
+    let errorMessage = "請求情報の削除中にエラーが発生しました。";
+    if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      errorMessage = "ユーザー認証に失敗しました。再度ログインしてください。";
+    } else if (error instanceof DatabaseError) {
+      errorMessage = `データベースエラー: ${error.message}`;
+    } else if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+    return { success: false, error: errorMessage };
   }
 }
 
-export async function getBillingInfos() {
+// Fetch all billing infos for the authenticated user
+export async function getBillingInfosForUser(): Promise<BillingInfo[]> {
   try {
-    // ユーザーデータを取得
-    const user = await getCurrentUserData();
-
+    const user = await getCurrentAuthenticatedUser();
     const billingInfos = await prisma.billingInfo.findMany({
-      where: {
-        userId: user.id, // ユーザーIDでフィルタリング
-      },
-      orderBy: [
-        { isDefault: "desc" }, // デフォルトを先頭に
-        { createdAt: "desc" }, // 次に作成日の降順
-      ],
+      where: { userId: user.id },
+      orderBy: [{ isDefault: "desc" }, { name: "asc" }],
     });
-
     return billingInfos;
   } catch (error) {
-    console.error("Error fetching billing infos:", error);
-    throw new Error("請求元情報の取得中にエラーが発生しました");
+    console.error("Error fetching billing infos for user:", error);
+    if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      throw new Error("ユーザー認証に失敗しました。再度ログインしてください。");
+    }
+    throw new Error("請求情報の取得中にエラーが発生しました。");
   }
 }
 
+// クライアントから呼び出されることを想定したアクション
 export async function fetchBillingInfosAction() {
   try {
-    const billingInfos = await getBillingInfos();
+    const billingInfos = await getBillingInfosForUser();
     return { success: true, data: billingInfos };
   } catch (error) {
-    console.error("Error fetching billing infos:", error);
+    console.error("Error in fetchBillingInfosAction:", error);
     return {
       success: false,
       error:
