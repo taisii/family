@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
-import { useBillingInfoOperations } from "./billing-info-operations-provider";
 import { BillingInfoForm } from "./billing-info-form";
 
 /**
@@ -11,7 +10,6 @@ import { BillingInfoForm } from "./billing-info-form";
  */
 export function AddBillingInfoButton() {
   const [isOpen, setIsOpen] = useState(false);
-  const { triggerRefresh } = useBillingInfoOperations();
 
   const handleOpen = () => {
     setIsOpen(true);
@@ -21,9 +19,7 @@ export function AddBillingInfoButton() {
     setIsOpen(false);
   };
 
-  const handleFormSubmit = () => {
-    // データ更新のトリガーを発火
-    triggerRefresh();
+  const handleFormSubmitSuccess = () => {
     handleClose();
   };
 
@@ -37,7 +33,7 @@ export function AddBillingInfoButton() {
       <BillingInfoForm
         isOpen={isOpen}
         onClose={handleClose}
-        onSubmit={handleFormSubmit}
+        onSubmitSuccess={handleFormSubmitSuccess}
         billingInfo={null}
       />
     </>

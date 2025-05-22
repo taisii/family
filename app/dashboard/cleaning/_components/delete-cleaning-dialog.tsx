@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CleaningRecord } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,7 +13,8 @@ import {
 } from "@/components/ui/dialog";
 import { deleteCleaningRecord } from "../actions";
 import { toast } from "sonner";
-import { useCleaningOperations } from "./cleaning-operations-provider";
+import { useCleaningData } from "../_hooks/useCleaningData";
+import { OperationOverlay } from "@/components/common";
 
 type DeleteCleaningDialogProps = {
   isOpen: boolean;
@@ -25,33 +27,32 @@ export function DeleteCleaningDialog({
   onClose,
   record,
 }: DeleteCleaningDialogProps) {
-  const { startLoading, triggerRefresh } = useCleaningOperations();
+  const { refreshData } = useCleaningData();
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
+    setIsDeleting(true);
     try {
-      // ダイアログを閉じる
-      onClose();
-
-      // 削除処理開始時にローディング表示
-      startLoading();
-
       const result = await deleteCleaningRecord(record.id);
       if (result.success) {
         toast.success("清掃記録を削除しました");
-        // データを再取得
-        triggerRefresh();
+        await refreshData();
+        onClose();
       } else {
         toast.error(result.error || "削除に失敗しました");
       }
     } catch (error) {
       console.error("Error deleting cleaning record:", error);
       toast.error("エラーが発生しました");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent>
+        <OperationOverlay isLoading={isDeleting} message="削除中..." />
         <DialogHeader>
           <DialogTitle>清掃記録の削除</DialogTitle>
           <DialogDescription>
@@ -59,11 +60,15 @@ export function DeleteCleaningDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex space-x-2 justify-end">
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} disabled={isDeleting}>
             キャンセル
           </Button>
-          <Button variant="destructive" onClick={handleDelete}>
-            削除
+          <Button
+            variant="destructive"
+            onClick={handleDelete}
+            disabled={isDeleting}
+          >
+            {isDeleting ? "削除中..." : "削除"}
           </Button>
         </DialogFooter>
       </DialogContent>

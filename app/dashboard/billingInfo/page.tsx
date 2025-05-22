@@ -3,10 +3,6 @@
 import { Suspense } from "react";
 import { BillingInfoList } from "./_components/billing-info-list";
 import { AddBillingInfoButton } from "./_components/add-billing-info-button";
-import {
-  BillingInfoOperationsProvider,
-  useBillingInfoOperations,
-} from "./_components/billing-info-operations-provider";
 import { useBillingInfoData } from "./_hooks/useBillingInfoData";
 import { ErrorState, LoadingState } from "@/components/common";
 
@@ -30,7 +26,6 @@ function BillingInfoHeader() {
  */
 function BillingInfoContent() {
   const { loading, error, billingInfos, refreshData } = useBillingInfoData();
-  const { isLoading } = useBillingInfoOperations();
 
   // エラー状態
   if (error) {
@@ -43,7 +38,7 @@ function BillingInfoContent() {
   }
 
   // データ読み込み中（初回）
-  if (loading && !isLoading) {
+  if (loading) {
     return (
       <>
         <BillingInfoHeader />
@@ -52,7 +47,7 @@ function BillingInfoContent() {
     );
   }
 
-  // 通常表示（操作中はBillingInfoOperationsProviderのオーバーレイが表示される）
+  // 通常表示
   return (
     <>
       <BillingInfoHeader />
@@ -69,9 +64,7 @@ function BillingInfoContent() {
 export default function BillingInfoPage() {
   return (
     <div className="container mx-auto px-4 py-10">
-      <BillingInfoOperationsProvider>
-        <BillingInfoContent />
-      </BillingInfoOperationsProvider>
+      <BillingInfoContent />
     </div>
   );
 }

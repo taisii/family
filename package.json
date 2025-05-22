@@ -5,14 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "prisma generate && next build",
+    "build": "rm -rf .next && prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
-    "prisma:seed": "tsx prisma/seed.ts",
-    "db:migrate": "tsx lib/migrate-to-prisma.ts"
+    "prisma:seed": "bun prisma/seed.ts",
+    "db:migrate": "bun lib/migrate-to-prisma.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^4.1.3",
@@ -43,6 +43,7 @@
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.54.2",
     "sonner": "^2.0.1",
+    "swr": "^2.3.3",
     "tailwind-merge": "^3.0.2",
     "tw-animate-css": "^1.2.4",
     "zod": "^3.24.2"
@@ -56,7 +57,6 @@
     "eslint": "^9",
     "eslint-config-next": "15.2.2",
     "tailwindcss": "^4",
-    "tsx": "^4.19.3",
     "typescript": "^5"
   }
 }

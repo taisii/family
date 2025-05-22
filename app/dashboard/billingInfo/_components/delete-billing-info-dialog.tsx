@@ -14,11 +14,12 @@ import {
 import { deleteBillingInfo } from "../actions";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { useBillingInfoData } from "../_hooks/useBillingInfoData";
 
 type DeleteBillingInfoDialogProps = {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm?: () => void;
   billingInfo: BillingInfo;
 };
 
@@ -32,16 +33,22 @@ export function DeleteBillingInfoDialog({
   billingInfo,
 }: DeleteBillingInfoDialogProps) {
   const [isDeleting, setIsDeleting] = useState(false);
+  const { refreshData } = useBillingInfoData();
 
   const handleDelete = async () => {
+    setIsDeleting(true);
     try {
-      setIsDeleting(true);
-
       // サーバーアクションを呼び出し
-      await deleteBillingInfo(billingInfo.id);
+      const result = await deleteBillingInfo(billingInfo.id);
 
-      toast.success("請求元情報を削除しました");
-      onConfirm(); // 親コンポーネントに成功を通知
+      if (result.success) {
+        toast.success("請求元情報を削除しました");
+        await refreshData(); // SWRキャッシュを再検証
+        if (onConfirm) onConfirm(); // 親コンポーネントに成功を通知
+        onClose(); // 成功時にダイアログを閉じる
+      } else {
+        toast.error(result.error || "請求元情報の削除に失敗しました");
+      }
     } catch (error) {
       console.error("Failed to delete billing info:", error);
       toast.error(
@@ -49,14 +56,13 @@ export function DeleteBillingInfoDialog({
           ? error.message
           : "請求元情報の削除に失敗しました"
       );
-      onClose(); // エラー時はダイアログを閉じる
     } finally {
       setIsDeleting(false);
     }
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && !isDeleting && onClose()}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>請求元情報の削除</DialogTitle>

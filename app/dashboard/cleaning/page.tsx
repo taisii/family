@@ -3,7 +3,6 @@
 import { Suspense } from "react";
 import { CleaningList } from "./_components/cleaning-list";
 import { AddCleaningButton } from "./_components/add-cleaning-button";
-import { CleaningOperationsProvider } from "./_components/cleaning-operations-provider";
 import { LoadingState, ErrorState } from "@/components/common";
 import { useCleaningData } from "./_hooks/useCleaningData";
 
@@ -66,9 +65,7 @@ function CleaningContent() {
 export default function CleaningPage() {
   return (
     <div className="container p-6">
-      <CleaningOperationsProvider>
-        <CleaningContent />
-      </CleaningOperationsProvider>
+      <CleaningContent />
     </div>
   );
 }

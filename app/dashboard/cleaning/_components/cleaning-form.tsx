@@ -31,7 +31,8 @@ import {
 } from "@/components/ui/select";
 import { createCleaningRecord, updateCleaningRecord } from "../actions";
 import { toast } from "sonner";
-import { useCleaningOperations } from "./cleaning-operations-provider";
+import { useCleaningData } from "../_hooks/useCleaningData";
+import { OperationOverlay } from "@/components/common";
 
 type CleaningRecordWithDetails = CleaningRecord & {
   apartment?: Apartment | null;
@@ -63,7 +64,8 @@ export function CleaningForm({
 }: CleaningFormProps) {
   const isEditing = !!record;
   const [selectedClientName, setSelectedClientName] = useState<string>("");
-  const { startLoading, triggerRefresh } = useCleaningOperations();
+  const { refreshData } = useCleaningData();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -79,16 +81,12 @@ export function CleaningForm({
       setSelectedClientName("");
       return;
     }
-
     const selectedApartment = apartments.find(
       (apt) => apt.id.toString() === apartmentId
     );
-
     if (selectedApartment) {
       const client = clients.find((c) => c.id === selectedApartment.clientId);
       setSelectedClientName(client?.name || "不明なクライアント");
-
-      // アパートメントのunitPriceを金額フィールドに設定
       form.setValue("amount", selectedApartment.unitPrice);
     } else {
       setSelectedClientName("");
@@ -101,7 +99,6 @@ export function CleaningForm({
         updateClientName(value.apartmentId);
       }
     });
-
     return () => subscription.unsubscribe();
   }, [form, apartments, clients]);
 
@@ -112,7 +109,6 @@ export function CleaningForm({
         apartmentId: record.apartmentId ? record.apartmentId.toString() : "",
         amount: record.amount || undefined,
       });
-
       if (record.apartmentId) {
         updateClientName(record.apartmentId.toString());
       }
@@ -127,50 +123,33 @@ export function CleaningForm({
   }, [record, form, apartments, clients]);
 
   const onSubmit = async (values: FormValues) => {
+    setIsSubmitting(true);
     try {
-      // フォームを閉じる
-      onClose();
-
-      // 処理開始時にローディング表示
-      startLoading();
-
-      const selectedApartment = apartments.find(
-        (apt) => apt.id.toString() === values.apartmentId
-      );
+      const selectedApartment = apartments.find(apt => apt.id.toString() === values.apartmentId);
       const clientId = selectedApartment?.clientId;
 
       if (!clientId) {
         toast.error("クライアント情報が見つかりません。");
+        setIsSubmitting(false);
         return;
       }
 
       const formAmount = values.amount;
       const defaultAmount = selectedApartment?.unitPrice;
-      // amount が入力されていればそれを使い、なければアパートの単価、それもなければ0（またはエラー）
-      // actions.ts のスキーマで amount は必須なので、必ず数値を渡す
-      const finalAmount =
-        typeof formAmount === "number"
-          ? formAmount
-          : typeof defaultAmount === "number"
-          ? defaultAmount
-          : 0;
+      const finalAmount = typeof formAmount === 'number' ? formAmount : (typeof defaultAmount === 'number' ? defaultAmount : 0);
 
       const formData = {
         cleaningDate: new Date(values.date),
         apartmentId: parseInt(values.apartmentId),
-        clientId,
+        clientId: clientId,
         amount: finalAmount,
       };
 
       if (isEditing && record) {
-        const result = await updateCleaningRecord({
-          id: record.id,
-          ...formData,
-        });
+        const result = await updateCleaningRecord({ id: record.id, ...formData });
         if (result.success) {
           toast.success("清掃記録を更新しました");
-          // データを再取得
-          triggerRefresh();
+          await refreshData();
         } else {
           toast.error(result.error || "更新に失敗しました");
         }
@@ -178,21 +157,24 @@ export function CleaningForm({
         const result = await createCleaningRecord(formData);
         if (result.success) {
           toast.success("清掃記録を追加しました");
-          // データを再取得
-          triggerRefresh();
+          await refreshData();
         } else {
           toast.error(result.error || "作成に失敗しました");
         }
       }
+      onClose();
     } catch (error) {
       console.error("Error saving cleaning record:", error);
       toast.error("エラーが発生しました");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
+        <OperationOverlay isLoading={isSubmitting} message="処理中..." />
         <DialogHeader>
           <DialogTitle>
             {isEditing ? "清掃記録を編集" : "清掃記録を追加"}
@@ -207,13 +189,12 @@ export function CleaningForm({
                 <FormItem>
                   <FormLabel>日付</FormLabel>
                   <FormControl>
-                    <Input type="date" {...field} />
+                    <Input type="date" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-
             <FormField
               control={form.control}
               name="apartmentId"
@@ -227,6 +208,7 @@ export function CleaningForm({
                     }}
                     defaultValue={field.value}
                     value={field.value}
+                    disabled={isSubmitting}
                   >
                     <FormControl>
                       <SelectTrigger>
@@ -248,7 +230,6 @@ export function CleaningForm({
                 </FormItem>
               )}
             />
-
             <FormField
               control={form.control}
               name="amount"
@@ -267,25 +248,26 @@ export function CleaningForm({
                           value === "" ? undefined : Number(value)
                         );
                       }}
+                      disabled={isSubmitting}
                     />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-
             {selectedClientName && (
               <div className="rounded-md border p-3 bg-muted/50">
                 <div className="text-sm font-medium">クライアント</div>
                 <div className="mt-1">{selectedClientName}</div>
               </div>
             )}
-
             <div className="flex justify-end space-x-2 pt-4">
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
                 キャンセル
               </Button>
-              <Button type="submit">{isEditing ? "更新" : "追加"}</Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (isEditing ? "更新中..." : "追加中...") : (isEditing ? "更新" : "追加")}
+              </Button>
             </div>
           </form>
         </Form>

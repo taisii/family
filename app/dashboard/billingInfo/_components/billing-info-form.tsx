@@ -26,6 +26,7 @@ import { Switch } from "@/components/ui/switch";
 import { createBillingInfo, updateBillingInfo } from "../actions";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { useBillingInfoData } from "../_hooks/useBillingInfoData"; // SWRのmutate関数を取得するため
 
 // フォームのバリデーションスキーマ
 const billingInfoSchema = z.object({
@@ -47,7 +48,7 @@ type BillingInfoFormValues = z.infer<typeof billingInfoSchema>;
 type BillingInfoFormProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: () => void;
+  onSubmitSuccess?: () => void;
   billingInfo: BillingInfo | null;
 };
 
@@ -57,11 +58,12 @@ type BillingInfoFormProps = {
 export function BillingInfoForm({
   isOpen,
   onClose,
-  onSubmit,
+  onSubmitSuccess,
   billingInfo,
 }: BillingInfoFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const isEditMode = !!billingInfo;
+  const { refreshData } = useBillingInfoData();
 
   // フォームの初期化
   const form = useForm<BillingInfoFormValues>({
@@ -130,23 +132,33 @@ export function BillingInfoForm({
 
   // フォーム送信処理
   const handleFormSubmit = async (data: BillingInfoFormValues) => {
+    setIsSaving(true);
     try {
-      setIsSaving(true);
-
       if (isEditMode && billingInfo) {
         // 更新
-        await updateBillingInfo({
+        const result = await updateBillingInfo({
           id: billingInfo.id,
           ...data,
         });
-        toast.success("請求元情報を更新しました");
+        if (result.success) {
+          toast.success("請求元情報を更新しました");
+          await refreshData(); // SWRキャッシュを再検証
+          if (onSubmitSuccess) onSubmitSuccess(); // 親コンポーネントに通知
+        } else {
+          toast.error(result.error || "更新に失敗しました");
+        }
       } else {
         // 新規作成
-        await createBillingInfo(data);
-        toast.success("請求元情報を作成しました");
+        const result = await createBillingInfo(data);
+         if (result.success) {
+          toast.success("請求元情報を作成しました");
+          await refreshData(); // SWRキャッシュを再検証
+          if (onSubmitSuccess) onSubmitSuccess(); // 親コンポーネントに通知
+        } else {
+          toast.error(result.error || "作成に失敗しました");
+        }
       }
-
-      onSubmit();
+      onClose(); // フォームを閉じる
     } catch (error) {
       console.error("Failed to save billing info:", error);
       toast.error(
@@ -160,7 +172,7 @@ export function BillingInfoForm({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && !isSaving && onClose()}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
@@ -180,7 +192,7 @@ export function BillingInfoForm({
                 <FormItem>
                   <FormLabel>名前</FormLabel>
                   <FormControl>
-                    <Input placeholder="例：○○会社用" {...field} />
+                    <Input placeholder="例：○○会社用" {...field} disabled={isSaving} />
                   </FormControl>
                   <FormDescription>
                     この名前はシステム内での識別用です
@@ -198,7 +210,7 @@ export function BillingInfoForm({
                   <FormItem className="md:col-span-1">
                     <FormLabel>郵便番号</FormLabel>
                     <FormControl>
-                      <Input placeholder="例：123-4567" {...field} />
+                      <Input placeholder="例：123-4567" {...field} disabled={isSaving} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -212,7 +224,7 @@ export function BillingInfoForm({
                   <FormItem className="md:col-span-2">
                     <FormLabel>住所</FormLabel>
                     <FormControl>
-                      <Input placeholder="例：東京都渋谷区..." {...field} />
+                      <Input placeholder="例：東京都渋谷区..." {...field} disabled={isSaving} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -227,7 +239,7 @@ export function BillingInfoForm({
                 <FormItem>
                   <FormLabel>請求名義</FormLabel>
                   <FormControl>
-                    <Input placeholder="例：株式会社○○" {...field} />
+                    <Input placeholder="例：株式会社○○" {...field} disabled={isSaving} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -241,7 +253,7 @@ export function BillingInfoForm({
                 <FormItem>
                   <FormLabel>請求住所</FormLabel>
                   <FormControl>
-                    <Input placeholder="例：東京都渋谷区..." {...field} />
+                    <Input placeholder="例：東京都渋谷区..." {...field} disabled={isSaving} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -256,7 +268,7 @@ export function BillingInfoForm({
                   <FormItem>
                     <FormLabel>銀行名</FormLabel>
                     <FormControl>
-                      <Input placeholder="例：○○銀行" {...field} />
+                      <Input placeholder="例：○○銀行" {...field} disabled={isSaving} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -270,7 +282,7 @@ export function BillingInfoForm({
                   <FormItem>
                     <FormLabel>支店名</FormLabel>
                     <FormControl>
-                      <Input placeholder="例：渋谷支店" {...field} />
+                      <Input placeholder="例：渋谷支店" {...field} disabled={isSaving} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -286,7 +298,7 @@ export function BillingInfoForm({
                   <FormItem>
                     <FormLabel>口座種別</FormLabel>
                     <FormControl>
-                      <Input placeholder="例：普通" {...field} />
+                      <Input placeholder="例：普通" {...field} disabled={isSaving} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -300,7 +312,7 @@ export function BillingInfoForm({
                   <FormItem>
                     <FormLabel>口座番号</FormLabel>
                     <FormControl>
-                      <Input placeholder="例：1234567" {...field} />
+                      <Input placeholder="例：1234567" {...field} disabled={isSaving} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -314,7 +326,7 @@ export function BillingInfoForm({
                   <FormItem>
                     <FormLabel>口座名義</FormLabel>
                     <FormControl>
-                      <Input placeholder="例：カ）○○" {...field} />
+                      <Input placeholder="例：カ）○○" {...field} disabled={isSaving} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -337,6 +349,7 @@ export function BillingInfoForm({
                     <Switch
                       checked={field.value}
                       onCheckedChange={field.onChange}
+                      disabled={isSaving}
                     />
                   </FormControl>
                   <FormMessage />

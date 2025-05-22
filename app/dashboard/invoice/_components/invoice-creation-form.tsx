@@ -35,8 +35,6 @@ export default function InvoiceCreationForm({
     billingInfos,
     standardItems,
     selectedStandardItems,
-    onClientChange,
-    onBillingMonthChange,
     handleRecordSelection,
     addStandardItem,
     removeStandardItem,
@@ -52,8 +50,6 @@ export default function InvoiceCreationForm({
           form={form}
           clients={clients}
           isLoading={isLoading}
-          onClientChange={onClientChange}
-          onBillingMonthChange={onBillingMonthChange}
         />
 
         <Separator className="my-6" />
