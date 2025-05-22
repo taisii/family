@@ -1,158 +1,177 @@
 "use server";
-
-import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/auth";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import {
+  getCurrentAuthenticatedUser,
+  SessionNotFoundError,
+  UserNotFoundError,
+  DatabaseError,
+} from "@/service/user";
+import type { CleaningRecord } from "@prisma/client";
 
-// 清掃記録を作成
-export async function createCleaningRecord(data: {
-  date: Date;
-  apartmentId: number;
-  amount?: number;
-  clientId?: number;
-}) {
+const CleaningRecordSchema = z.object({
+  apartmentId: z.number({ required_error: "物件を選択してください。" }),
+  clientId: z.number({ required_error: "クライアントを選択してください。" }),
+  cleaningDate: z.date({ required_error: "清掃日を入力してください。" }),
+  amount: z
+    .number({ required_error: "金額を入力してください。" })
+    .min(0, "金額は0以上である必要があります。"), // errorMap を削除
+});
+
+export type CreateCleaningData = z.infer<typeof CleaningRecordSchema>;
+export type UpdateCleaningData = CreateCleaningData & { id: number };
+
+// Create Cleaning Record
+export async function createCleaningRecord(data: CreateCleaningData) {
   try {
-    const user = await getUserData();
+    const user = await getCurrentAuthenticatedUser();
+    const validatedData = CleaningRecordSchema.parse(data);
 
-    if (!data.apartmentId) {
-      throw new Error("アパートメントは必須です");
-    }
-
-    const apartment = await prisma.apartment.findUnique({
-      where: { id: data.apartmentId },
-      include: { client: true },
-    });
-
-    if (!apartment) {
-      throw new Error("指定されたアパートメントが見つかりません");
-    }
-
-    const clientId = apartment.clientId;
-    const amount =
-      data.amount !== undefined ? data.amount : apartment.unitPrice;
-
-    await prisma.cleaningRecord.create({
+    const newRecord = await prisma.cleaningRecord.create({
       data: {
-        apartmentId: data.apartmentId,
-        clientId: clientId,
+        ...validatedData,
         userId: user.id,
-        cleaningDate: data.date,
-        amount: amount,
-        isCancelled: false,
+      },
+      include: {
+        apartment: true,
+        client: true,
       },
     });
-
     revalidatePath("/dashboard/cleaning");
-    return { success: true };
-  } catch (error) {
-    console.error("清掃記録の作成に失敗しました:", error);
-    return { success: false, error: "清掃記録の作成に失敗しました" };
+    return { success: true, data: newRecord };
+  } catch (error: unknown) {
+    console.error("Error creating cleaning record:", error);
+    let errorMessage = "清掃記録の作成中にエラーが発生しました。";
+    if (error instanceof z.ZodError) {
+      errorMessage = error.errors.map((e) => e.message).join(", ");
+    } else if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      errorMessage = "ユーザー認証に失敗しました。再度ログインしてください。";
+    } else if (error instanceof DatabaseError) {
+      errorMessage = `データベースエラー: ${error.message}`;
+    } else if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+    return { success: false, error: errorMessage };
   }
 }
 
-// 清掃記録を更新
-export async function updateCleaningRecord(
-  id: number,
-  data: {
-    date: Date;
-    apartmentId: number;
-    amount?: number;
-    clientId?: number;
-  }
-) {
+// Update Cleaning Record
+export async function updateCleaningRecord(data: UpdateCleaningData) {
   try {
-    const user = await getUserData();
+    const user = await getCurrentAuthenticatedUser();
+    const validatedData = CleaningRecordSchema.extend({ id: z.number() }).parse(
+      data
+    );
 
-    const record = await prisma.cleaningRecord.findUnique({
-      where: { id },
+    const existingRecord = await prisma.cleaningRecord.findFirst({
+      where: { id: validatedData.id, userId: user.id },
     });
-
-    if (!record || record.userId !== user.id) {
-      throw new Error("清掃記録が見つからないか、アクセス権限がありません");
+    if (!existingRecord) {
+      throw new Error("更新権限がないか、記録が見つかりません。");
     }
 
-    if (!data.apartmentId) {
-      throw new Error("アパートメントは必須です");
-    }
-
-    const apartment = await prisma.apartment.findUnique({
-      where: { id: data.apartmentId },
-      include: { client: true },
-    });
-
-    if (!apartment) {
-      throw new Error("指定されたアパートメントが見つかりません");
-    }
-
-    const clientId = apartment.clientId;
-    const amount =
-      data.amount !== undefined ? data.amount : apartment.unitPrice;
-
-    await prisma.cleaningRecord.update({
-      where: { id },
+    const updatedRecord = await prisma.cleaningRecord.update({
+      where: { id: validatedData.id },
       data: {
-        cleaningDate: data.date,
-        apartmentId: data.apartmentId,
-        clientId: clientId,
-        amount: amount,
+        apartmentId: validatedData.apartmentId,
+        clientId: validatedData.clientId,
+        cleaningDate: validatedData.cleaningDate,
+        amount: validatedData.amount,
+      },
+      include: {
+        apartment: true,
+        client: true,
       },
     });
-
     revalidatePath("/dashboard/cleaning");
-    return { success: true };
-  } catch (error) {
-    console.error("清掃記録の更新に失敗しました:", error);
-    return { success: false, error: "清掃記録の更新に失敗しました" };
+    return { success: true, data: updatedRecord };
+  } catch (error: unknown) {
+    console.error("Error updating cleaning record:", error);
+    let errorMessage = "清掃記録の更新中にエラーが発生しました。";
+    if (error instanceof z.ZodError) {
+      errorMessage = error.errors.map((e) => e.message).join(", ");
+    } else if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      errorMessage = "ユーザー認証に失敗しました。再度ログインしてください。";
+    } else if (error instanceof DatabaseError) {
+      errorMessage = `データベースエラー: ${error.message}`;
+    } else if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+    return { success: false, error: errorMessage };
   }
 }
 
-// 清掃記録を削除
+// Delete Cleaning Record
 export async function deleteCleaningRecord(id: number) {
   try {
-    const user = await getUserData();
+    const user = await getCurrentAuthenticatedUser();
 
-    const record = await prisma.cleaningRecord.findUnique({
-      where: { id },
+    const existingRecord = await prisma.cleaningRecord.findFirst({
+      where: { id: id, userId: user.id },
+    });
+    if (!existingRecord) {
+      throw new Error("削除権限がないか、記録が見つかりません。");
+    }
+    const invoiceItem = await prisma.invoiceItem.findFirst({
+      where: { cleaningRecordId: id },
     });
 
-    if (!record || record.userId !== user.id) {
-      throw new Error("清掃記録が見つからないか、アクセス権限がありません");
+    if (invoiceItem) {
+      throw new Error("この清掃記録は請求書に含まれているため削除できません。");
     }
 
     await prisma.cleaningRecord.delete({
       where: { id },
     });
-
     revalidatePath("/dashboard/cleaning");
     return { success: true };
-  } catch (error) {
-    console.error("清掃記録の削除に失敗しました:", error);
-    return { success: false, error: "清掃記録の削除に失敗しました" };
+  } catch (error: unknown) {
+    console.error("Error deleting cleaning record:", error);
+    let errorMessage = "清掃記録の削除中にエラーが発生しました。";
+    if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      errorMessage = "ユーザー認証に失敗しました。再度ログインしてください。";
+    } else if (error instanceof DatabaseError) {
+      errorMessage = `データベースエラー: ${error.message}`;
+    } else if (error instanceof Error) {
+      errorMessage = error.message; // Use the specific error message
+    }
+    return { success: false, error: errorMessage };
   }
 }
 
-// ユーザーデータを取得する共通関数
-async function getUserData() {
-  const session = await auth();
-
-  if (!session || !session.user) {
-    throw new Error("認証されていません");
+// Fetch all cleaning records for the authenticated user
+export async function getCleaningRecordsForUser(): Promise<CleaningRecord[]> {
+  try {
+    const user = await getCurrentAuthenticatedUser();
+    const records = await prisma.cleaningRecord.findMany({
+      where: { userId: user.id },
+      include: {
+        apartment: true,
+        client: true,
+      },
+      orderBy: {
+        cleaningDate: "desc",
+      },
+    });
+    return records;
+  } catch (error) {
+    console.error("Error fetching cleaning records for user:", error);
+    if (
+      error instanceof SessionNotFoundError ||
+      error instanceof UserNotFoundError
+    ) {
+      throw new Error("ユーザー認証に失敗しました。再度ログインしてください。");
+    }
+    throw new Error("清掃記録の取得中にエラーが発生しました。");
   }
-
-  const googleId = session.user.email;
-
-  if (!googleId) {
-    throw new Error("ユーザー識別子が見つかりません");
-  }
-
-  const user = await prisma.user.findUnique({
-    where: { googleId },
-  });
-
-  if (!user) {
-    console.error(`認証済みですが、ユーザーが見つかりません: ${googleId}`);
-    throw new Error("ユーザーデータが見つかりません。再ログインしてください。");
-  }
-
-  return user;
 }

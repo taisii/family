@@ -34,12 +34,12 @@ export function useUserRole() {
       try {
         setIsLoading(true);
         const response = await fetch("/api/user/role");
+        const data = await response.json();
 
         if (!response.ok) {
-          throw new Error("ユーザーロールの取得に失敗しました");
+          // APIが返すエラーメッセージを使用する
+          throw new Error(data.error || "ユーザーロールの取得に失敗しました");
         }
-
-        const data = await response.json();
         setRole(data.role);
       } catch (err) {
         console.error("Failed to fetch user role:", err);

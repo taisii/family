@@ -134,15 +134,39 @@ export function CleaningForm({
       // 処理開始時にローディング表示
       startLoading();
 
+      const selectedApartment = apartments.find(
+        (apt) => apt.id.toString() === values.apartmentId
+      );
+      const clientId = selectedApartment?.clientId;
+
+      if (!clientId) {
+        toast.error("クライアント情報が見つかりません。");
+        return;
+      }
+
+      const formAmount = values.amount;
+      const defaultAmount = selectedApartment?.unitPrice;
+      // amount が入力されていればそれを使い、なければアパートの単価、それもなければ0（またはエラー）
+      // actions.ts のスキーマで amount は必須なので、必ず数値を渡す
+      const finalAmount =
+        typeof formAmount === "number"
+          ? formAmount
+          : typeof defaultAmount === "number"
+          ? defaultAmount
+          : 0;
+
       const formData = {
-        date: new Date(values.date),
+        cleaningDate: new Date(values.date),
         apartmentId: parseInt(values.apartmentId),
-        // 明示的に0以外の場合のみamountを含める
-        ...(values.amount ? { amount: values.amount } : {}),
+        clientId,
+        amount: finalAmount,
       };
 
       if (isEditing && record) {
-        const result = await updateCleaningRecord(record.id, formData);
+        const result = await updateCleaningRecord({
+          id: record.id,
+          ...formData,
+        });
         if (result.success) {
           toast.success("清掃記録を更新しました");
           // データを再取得
