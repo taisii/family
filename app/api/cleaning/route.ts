@@ -1,53 +1,41 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import prisma from "@/lib/prisma";
+import { getCurrentAuthenticatedUserData } from "@/service/user";
+import { getCleaningRecordsByUserId, type CleaningRecordWithRelations } from "@/service/cleaning";
 
 export async function GET() {
   try {
-    const session = await auth();
+    // 1. Get authenticated user data (specifically the ID)
+    const currentUser = await getCurrentAuthenticatedUserData({ id: true });
 
-    if (!session || !session.user || !session.user.email) {
+    if (!currentUser?.id) {
       return NextResponse.json(
-        { error: "認証されていません" },
+        { error: "認証されていないか、ユーザーデータが見つかりません" },
         { status: 401 }
       );
     }
 
-    const googleId = session.user.email;
-
-    // ユーザーを検索
-    const user = await prisma.user.findUnique({
-      where: { googleId },
-    });
-
-    if (!user) {
-      console.error(
-        `API Route: 認証済みですが、ユーザーが見つかりません: ${googleId}`
-      );
-      return NextResponse.json(
-        { error: "ユーザーデータが見つかりません" },
-        { status: 404 }
-      );
-    }
-
-    // ユーザーIDに基づいて清掃記録を取得
-    const cleaningRecords = await prisma.cleaningRecord.findMany({
-      where: { userId: user.id },
-      orderBy: { cleaningDate: "desc" },
-      include: {
-        apartment: true,
-        client: true,
-      },
-    });
+    // 2. Fetch cleaning records using the user ID
+    const cleaningRecords: CleaningRecordWithRelations[] = await getCleaningRecordsByUserId(currentUser.id);
 
     return NextResponse.json(cleaningRecords);
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("API Route Error fetching cleaning records:", error);
-    const errorMessage =
-      error instanceof Error
-        ? error.message
-        : "清掃記録の取得中にサーバーエラーが発生しました";
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    let errorMessage = "清掃記録の取得中にサーバーエラーが発生しました";
+    let statusCode = 500;
+
+    if (error instanceof Error) {
+      if (error.message === "SESSION_NOT_FOUND") {
+        errorMessage = "認証されていません";
+        statusCode = 401;
+      } else if (error.message === "DATABASE_ERROR_FIND_USER_BY_EMAIL") {
+        errorMessage = "ユーザーデータが見つかりません";
+        statusCode = 404;
+      } else if (error.message === "DATABASE_ERROR_FETCHING_CLEANING_RECORDS") {
+        errorMessage = "清掃記録の取得中にデータベースエラーが発生しました";
+        // statusCode remains 500
+      }
+    }
+    return NextResponse.json({ error: errorMessage }, { status: statusCode });
   }
 }
 

@@ -1,65 +1,42 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import prisma from "@/lib/prisma";
-import { Client } from "@prisma/client"; // Import Client type
+import { getCurrentAuthenticatedUserData } from "@/service/user";
+import { getClientsByUserId } from "@/service/clients";
+import type { Client } from "@prisma/client";
 
 export async function GET() {
   try {
-    const session = await auth();
+    // 1. Get authenticated user data (specifically the ID)
+    const currentUser = await getCurrentAuthenticatedUserData({ id: true });
 
-    if (!session || !session.user || !session.user.email) {
+    if (!currentUser?.id) {
       return NextResponse.json(
-        { error: "認証されていません" },
+        { error: "認証されていないか、ユーザーデータが見つかりません" },
         { status: 401 }
       );
     }
 
-    const googleId = session.user.email;
-
-    // ユーザーを検索
-    const user = await prisma.user.findUnique({
-      where: { googleId },
-    });
-
-    if (!user) {
-      console.error(
-        `API Route: 認証済みですが、ユーザーが見つかりません: ${googleId}`
-      );
-      return NextResponse.json(
-        { error: "ユーザーデータが見つかりません" },
-        { status: 404 }
-      );
-    }
-
-    // ユーザーIDに基づいて請求書を取得し、関連するクライアントIDを抽出
-    const invoices = await prisma.invoice.findMany({
-      where: { userId: user.id },
-      select: { clientId: true }, // クライアントIDのみ選択
-      distinct: ["clientId"], // 重複を除外
-    });
-
-    const clientIds = invoices.map((invoice) => invoice.clientId);
-
-    // 抽出したクライアントIDに基づいてクライアントを取得
-    const clients: Client[] = await prisma.client.findMany({
-      where: {
-        id: {
-          in: clientIds, // 取得したクライアントIDのリストを使用
-        },
-      },
-      orderBy: {
-        name: "asc", // クライアント名でソート (任意)
-      },
-    });
+    // 2. Fetch clients using the user ID
+    const clients: Client[] = await getClientsByUserId(currentUser.id);
 
     return NextResponse.json(clients);
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("API Route Error fetching clients:", error);
-    const errorMessage =
-      error instanceof Error
-        ? error.message
-        : "クライアントデータの取得中にサーバーエラーが発生しました";
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    let errorMessage = "クライアントデータの取得中にサーバーエラーが発生しました";
+    let statusCode = 500;
+
+    if (error instanceof Error) {
+      if (error.message === "SESSION_NOT_FOUND") {
+        errorMessage = "認証されていません";
+        statusCode = 401;
+      } else if (error.message === "DATABASE_ERROR_FIND_USER_BY_EMAIL") {
+        errorMessage = "ユーザーデータが見つかりません";
+        statusCode = 404;
+      } else if (error.message === "DATABASE_ERROR_FETCHING_CLIENTS") {
+        errorMessage = "クライアントデータの取得中にデータベースエラーが発生しました";
+        // statusCode remains 500
+      }
+    }
+    return NextResponse.json({ error: errorMessage }, { status: statusCode });
   }
 }
 

@@ -1,65 +1,44 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import prisma from "@/lib/prisma";
-import { Apartment } from "@prisma/client"; // Import Apartment type
+import { getCurrentAuthenticatedUserData } from "@/service/user";
+import { getApartmentsByUserId } from "@/service/apartments";
+import type { Apartment } from "@prisma/client";
 
 export async function GET() {
   try {
-    const session = await auth();
+    // 1. Get authenticated user data (specifically the ID)
+    const currentUser = await getCurrentAuthenticatedUserData({ id: true });
 
-    if (!session || !session.user || !session.user.email) {
+    if (!currentUser?.id) {
       return NextResponse.json(
-        { error: "認証されていません" },
+        { error: "認証されていないか、ユーザーデータが見つかりません" },
         { status: 401 }
       );
     }
 
-    const googleId = session.user.email;
-
-    // ユーザーを検索
-    const user = await prisma.user.findUnique({
-      where: { googleId },
-    });
-
-    if (!user) {
-      console.error(
-        `API Route: 認証済みですが、ユーザーが見つかりません: ${googleId}`
-      );
-      return NextResponse.json(
-        { error: "ユーザーデータが見つかりません" },
-        { status: 404 }
-      );
-    }
-
-    // ユーザーIDに基づいて請求書を取得し、関連するクライアントIDを抽出
-    const invoices = await prisma.invoice.findMany({
-      where: { userId: user.id },
-      select: { clientId: true }, // クライアントIDのみ選択
-      distinct: ["clientId"], // 重複を除外
-    });
-
-    const clientIds = invoices.map((invoice) => invoice.clientId);
-
-    // 抽出したクライアントIDに基づいてアパートを取得
-    const apartments: Apartment[] = await prisma.apartment.findMany({
-      where: {
-        clientId: {
-          in: clientIds, // 取得したクライアントIDのリストを使用
-        },
-      },
-      orderBy: {
-        name: "asc", // アパート名でソート (任意)
-      },
-    });
+    // 2. Fetch apartments using the user ID
+    const apartments: Apartment[] = await getApartmentsByUserId(currentUser.id);
 
     return NextResponse.json(apartments);
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("API Route Error fetching apartments:", error);
-    const errorMessage =
-      error instanceof Error
-        ? error.message
-        : "アパートデータの取得中にサーバーエラーが発生しました";
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    let errorMessage = "アパートデータの取得中にサーバーエラーが発生しました";
+    let statusCode = 500;
+
+    if (error instanceof Error) {
+      if (error.message === "SESSION_NOT_FOUND") {
+        errorMessage = "認証されていません";
+        statusCode = 401;
+      } else if (error.message === "DATABASE_ERROR_FIND_USER_BY_EMAIL") {
+        // This might occur if user exists in session but not DB (rare)
+        errorMessage = "ユーザーデータが見つかりません";
+        statusCode = 404;
+      } else if (error.message === "DATABASE_ERROR_FETCHING_APARTMENTS") {
+        errorMessage = "アパートデータの取得中にデータベースエラーが発生しました";
+        // statusCode remains 500 or could be more specific if needed
+      }
+      // For other generic errors, use the default message and 500
+    }
+    return NextResponse.json({ error: errorMessage }, { status: statusCode });
   }
 }
 

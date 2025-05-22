@@ -1,60 +1,42 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import prisma from "@/lib/prisma";
-import { InvoiceWithDetails } from "@/app/dashboard/invoice/types"; // 型定義をインポート
+import { getCurrentAuthenticatedUserData } from "@/service/user";
+import { getInvoicesWithDetailsByUserId, type InvoiceWithDetails } from "@/service/invoices"; // Import service function and type
 
 export async function GET() {
   try {
-    const session = await auth();
+    // 1. Get authenticated user data (specifically the ID)
+    const currentUser = await getCurrentAuthenticatedUserData({ id: true });
 
-    if (!session || !session.user || !session.user.email) {
-      return NextResponse.json({ error: "認証されていません" }, { status: 401 });
+    if (!currentUser?.id) {
+      return NextResponse.json(
+        { error: "認証されていないか、ユーザーデータが見つかりません" },
+        { status: 401 }
+      );
     }
 
-    const googleId = session.user.email;
+    // 2. Fetch invoices with details using the user ID
+    const invoices: InvoiceWithDetails[] = await getInvoicesWithDetailsByUserId(currentUser.id);
 
-    // ユーザーを検索
-    const user = await prisma.user.findUnique({
-      where: { googleId },
-    });
+    return NextResponse.json(invoices);
 
-    if (!user) {
-      console.error(`API Route: 認証済みですが、ユーザーが見つかりません: ${googleId}`);
-      return NextResponse.json({ error: "ユーザーデータが見つかりません" }, { status: 404 });
-    }
-
-    // ユーザーIDに基づいて請求書を取得
-    const invoices = await prisma.invoice.findMany({
-      where: {
-        userId: user.id,
-      },
-      include: {
-        client: true,
-        billingInfo: true,
-        invoiceItems: {
-          include: {
-            cleaningRecord: {
-              include: {
-                apartment: true,
-              },
-            },
-          },
-        },
-      },
-      orderBy: {
-        issueDate: "desc",
-      },
-    });
-
-    // InvoiceWithDetails型としてキャスト（必要に応じて）
-    const typedInvoices = invoices as InvoiceWithDetails[];
-
-    return NextResponse.json(typedInvoices);
-
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("API Route Error fetching invoices:", error);
-    const errorMessage = error instanceof Error ? error.message : "請求書データの取得中にサーバーエラーが発生しました";
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    let errorMessage = "請求書データの取得中にサーバーエラーが発生しました";
+    let statusCode = 500;
+
+    if (error instanceof Error) {
+      if (error.message === "SESSION_NOT_FOUND") {
+        errorMessage = "認証されていません";
+        statusCode = 401;
+      } else if (error.message === "DATABASE_ERROR_FIND_USER_BY_EMAIL") {
+        errorMessage = "ユーザーデータが見つかりません";
+        statusCode = 404;
+      } else if (error.message === "DATABASE_ERROR_FETCHING_INVOICES_WITH_DETAILS") {
+        errorMessage = "請求書データの取得中にデータベースエラーが発生しました";
+        // statusCode remains 500
+      }
+    }
+    return NextResponse.json({ error: errorMessage }, { status: statusCode });
   }
 }
 
