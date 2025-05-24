@@ -5,14 +5,14 @@ import {
   UserNotFoundError,
   DatabaseError,
 } from "@/service/user";
-import { getClientsByUserId } from "@/service/clients";
+import { getAllClients } from "@/service/clients";
 import type { Client } from "@prisma/client";
 
 export async function GET() {
   try {
-    const currentUser = await getCurrentAuthenticatedUser({ id: true });
+    await getCurrentAuthenticatedUser({ id: true }); // Ensure user is authenticated
 
-    const clients: Client[] = await getClientsByUserId(currentUser.id);
+    const clients: Client[] = await getAllClients();
     return NextResponse.json(clients);
   } catch (error: unknown) {
     console.error("API Route Error fetching clients:", error);
@@ -28,6 +28,11 @@ export async function GET() {
       statusCode = 404;
     } else if (error instanceof DatabaseError) {
       errorMessage = `クライアントデータの取得中にデータベースエラーが発生しました: ${error.message}`;
+    } else if (
+      error instanceof Error &&
+      error.message === "データベースからクライアント情報の取得に失敗しました。"
+    ) {
+      errorMessage = error.message;
     } else if (
       error instanceof Error &&
       error.message.startsWith("Incomplete user data")
