@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { getApartments } from "@/lib/data/apartments";
-import { getClients } from "@/lib/data/clients";
+import { getAllApartments } from "@/service/apartments";
+import { getAllClients } from "@/service/clients";
 
 type CreateApartmentParams = {
   name: string;
@@ -96,7 +96,7 @@ export async function deleteApartment(
 
 export async function fetchApartmentsAction() {
   try {
-    const apartments = await getApartments();
+    const apartments = await getAllApartments();
     return { success: true, data: apartments };
   } catch (error) {
     console.error("Error fetching apartments:", error);
@@ -112,7 +112,7 @@ export async function fetchApartmentsAction() {
 
 export async function fetchClientsAction() {
   try {
-    const clients = await getClients();
+    const clients = await getAllClients();
     return { success: true, data: clients };
   } catch (error) {
     console.error("Error fetching clients:", error);

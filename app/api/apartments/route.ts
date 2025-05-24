@@ -5,14 +5,14 @@ import {
   UserNotFoundError,
   DatabaseError,
 } from "@/service/user";
-import { getApartmentsByUserId } from "@/service/apartments";
+import { getAllApartments } from "@/service/apartments";
 import type { Apartment } from "@prisma/client";
 
 export async function GET() {
   try {
-    const currentUser = await getCurrentAuthenticatedUser({ id: true });
+    await getCurrentAuthenticatedUser({ id: true }); // Ensure user is authenticated
 
-    const apartments: Apartment[] = await getApartmentsByUserId(currentUser.id);
+    const apartments: Apartment[] = await getAllApartments(); // Use new function
     return NextResponse.json(apartments);
   } catch (error: unknown) {
     console.error("API Route Error fetching apartments:", error);
@@ -27,6 +27,11 @@ export async function GET() {
       statusCode = 404;
     } else if (error instanceof DatabaseError) {
       errorMessage = `物件データの取得中にデータベースエラーが発生しました: ${error.message}`;
+    } else if (
+      error instanceof Error &&
+      error.message === "データベースからアパート情報の取得に失敗しました。"
+    ) {
+      errorMessage = error.message;
     } else if (
       error instanceof Error &&
       error.message.startsWith("Incomplete user data")
