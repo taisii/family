@@ -5,7 +5,7 @@ import {
   SessionNotFoundError,
   UserNotFoundError,
   DatabaseError,
-} from "@/service/user";
+} from "@/service/user"; // 現在のインポートパス @/service/user を使用します
 
 // CleaningRecordWithApartment のような型が必要な場合はここで定義するか、
 // 共通の型ファイルからインポートします。
@@ -26,7 +26,8 @@ export async function GET(
     // 認証はAPIルートのミドルウェアや上位の処理で行われることを期待するか、
     // ここでも getCurrentAuthenticatedUser を呼び出す。
     // 今回は他のAPIルートに合わせて認証チェックを入れる。
-    await getCurrentAuthenticatedUser(); // 認証チェックのみ行い、ユーザー情報は直接利用しない
+    // 修正点1: ユーザーIDを取得
+    const currentUser = await getCurrentAuthenticatedUser({ id: true });
 
     const clientId = parseInt(clientIdString);
     const billingMonth = billingMonthString;
@@ -49,6 +50,8 @@ export async function GET(
     const records = await prisma.cleaningRecord.findMany({
       where: {
         clientId,
+        // 修正点2: userId 条件を追加 (実際のカラム名は Prisma スキーマに従います)
+        userId: currentUser.id,
         cleaningDate: {
           gte: startDate,
           lte: endDate,
