@@ -1,9 +1,13 @@
-import useSWR from 'swr';
-import { fetchCleaningRecords, fetchApartments, fetchClients } from '@/lib/fetchers'; // 作成したフェッチャーをインポート
-// CleaningRecordWithRelations, Apartment, Client の型はフェッチャーの返り値やSWRの型引数で解決されるため、直接のインポートは不要
+import useSWR from "swr";
+import {
+  fetchCleaningRecords,
+  fetchApartments,
+  fetchClients,
+} from "@/lib/fetchers"; // 作成したフェッチャーをインポート
+import { startOfMonth, endOfMonth } from "date-fns";
 
 // APIエンドポイントのキー
-const CLEANING_PAGE_DATA_KEY = '/api/cleaning-page-data'; // このキーは任意だが、データの内容を表すもの
+const CLEANING_PAGE_DATA_KEY = "/api/cleaning-page-data"; // このキーは任意だが、データの内容を表すもの
 
 // フェッチャー関数: 複数のデータを並行して取得
 const fetchCleaningPageData = async () => {
@@ -25,22 +29,11 @@ const fetchCleaningPageData = async () => {
   // 存在しないエンドポイントを叩こうとする。
   // 解決策：このフェッチャー関数内で直接各APIを叩く。
   const [cleaningRecords, apartments, clients] = await Promise.all([
-    fetchCleaningRecords('/api/cleaning'), // fetcherに関数を渡すので、ここでURLを指定
-    fetchApartments('/api/apartments'),
-    fetchClients('/api/clients'),
+    fetchCleaningRecords("/api/cleaning"), // fetcherに関数を渡すので、ここでURLを指定
+    fetchApartments("/api/apartments"),
+    fetchClients("/api/clients"),
   ]);
   return { cleaningRecords, apartments, clients };
-};
-
-
-/**
- * 今月の日付範囲を取得する
- */
-const getCurrentMonthRange = () => {
-  const now = new Date();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  return { startOfMonth, endOfMonth };
 };
 
 /**
@@ -60,15 +53,21 @@ export function useCleaningData() {
   // const { isLoading: isOperationLoading, stopLoading } = useCleaningOperations();
 
   // 今月の清掃記録をフィルタリング
-  const { startOfMonth, endOfMonth } = getCurrentMonthRange();
-  const currentMonthCleaningRecords = data?.cleaningRecords?.filter((record) => {
-    const cleaningDate = new Date(record.cleaningDate);
-    return cleaningDate >= startOfMonth && cleaningDate <= endOfMonth;
-  }) ?? []; // dataがundefinedの場合は空配列
+  const now = new Date();
+  const start = startOfMonth(now); // 今月の初日の 00:00:00 を取得
+  const end = endOfMonth(now); // 今月の末日の 23:59:59.999 を取得
+
+  const currentMonthCleaningRecords =
+    data?.cleaningRecords?.filter((record) => {
+      const cleaningDate = new Date(record.cleaningDate);
+      return cleaningDate >= start && cleaningDate <= end;
+    }) ?? []; // dataがundefinedの場合は空配列
 
   return {
     loading: isLoading, // SWRのisLoadingを使用
-    error: error ? (error.message || "データの取得中にエラーが発生しました") : null,
+    error: error
+      ? error.message || "データの取得中にエラーが発生しました"
+      : null,
     cleaningRecords: data?.cleaningRecords ?? [],
     currentMonthCleaningRecords,
     apartments: data?.apartments ?? [],

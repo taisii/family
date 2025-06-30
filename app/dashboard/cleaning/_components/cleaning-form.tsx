@@ -50,6 +50,7 @@ type CleaningFormProps = {
 const formSchema = z.object({
   date: z.string().min(1, { message: "日付は必須です" }),
   apartmentId: z.string().min(1, { message: "アパートは必須です" }),
+  clientId: z.string().min(1, { message: "管理会社は必須です" }),
   amount: z.coerce.number().optional(),
 });
 
@@ -63,7 +64,6 @@ export function CleaningForm({
   clients,
 }: CleaningFormProps) {
   const isEditing = !!record;
-  const [selectedClientName, setSelectedClientName] = useState<string>("");
   const { refreshData } = useCleaningData();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -72,81 +72,63 @@ export function CleaningForm({
     defaultValues: {
       date: dayjs().format("YYYY-MM-DD"),
       apartmentId: "",
+      clientId: "",
       amount: undefined,
     },
   });
 
-  const updateClientName = (apartmentId: string) => {
-    if (!apartmentId) {
-      setSelectedClientName("");
-      return;
-    }
+  const handleApartmentChange = (apartmentId: string) => {
     const selectedApartment = apartments.find(
       (apt) => apt.id.toString() === apartmentId
     );
     if (selectedApartment) {
-      const client = clients.find((c) => c.id === selectedApartment.clientId);
-      setSelectedClientName(client?.name || "不明なクライアント");
+      form.setValue("clientId", selectedApartment.clientId.toString());
       form.setValue("amount", selectedApartment.unitPrice);
     } else {
-      setSelectedClientName("");
+      form.setValue("clientId", "");
+      form.setValue("amount", undefined);
     }
   };
-
-  useEffect(() => {
-    const subscription = form.watch((value, { name }) => {
-      if (name === "apartmentId" && value.apartmentId) {
-        updateClientName(value.apartmentId);
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [form, apartments, clients]);
 
   useEffect(() => {
     if (record) {
       form.reset({
         date: dayjs(record.cleaningDate).format("YYYY-MM-DD"),
-        apartmentId: record.apartmentId ? record.apartmentId.toString() : "",
-        amount: record.amount || undefined,
+        apartmentId: record.apartmentId?.toString() || "",
+        clientId: record.clientId?.toString() || "",
+        amount: record.amount ?? undefined,
       });
-      if (record.apartmentId) {
-        updateClientName(record.apartmentId.toString());
-      }
     } else {
       form.reset({
         date: dayjs().format("YYYY-MM-DD"),
         apartmentId: "",
+        clientId: "",
         amount: undefined,
       });
-      setSelectedClientName("");
     }
-  }, [record, form, apartments, clients]);
+  }, [record, form]);
 
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
     try {
-      const selectedApartment = apartments.find(apt => apt.id.toString() === values.apartmentId);
-      const clientId = selectedApartment?.clientId;
+      const selectedApartment = apartments.find(
+        (apt) => apt.id.toString() === values.apartmentId
+      );
 
-      if (!clientId) {
-        toast.error("クライアント情報が見つかりません。");
-        setIsSubmitting(false);
-        return;
-      }
-
-      const formAmount = values.amount;
-      const defaultAmount = selectedApartment?.unitPrice;
-      const finalAmount = typeof formAmount === 'number' ? formAmount : (typeof defaultAmount === 'number' ? defaultAmount : 0);
+      const finalAmount = values.amount ?? selectedApartment?.unitPrice ?? 0;
 
       const formData = {
         cleaningDate: new Date(values.date),
         apartmentId: parseInt(values.apartmentId),
-        clientId: clientId,
+        clientId: parseInt(values.clientId),
         amount: finalAmount,
       };
 
       if (isEditing && record) {
-        const result = await updateCleaningRecord({ id: record.id, ...formData });
+        const result = await updateCleaningRecord({
+          id: record.id,
+          ...formData,
+        });
         if (result.success) {
           toast.success("清掃記録を更新しました");
           await refreshData();
@@ -204,7 +186,7 @@ export function CleaningForm({
                   <Select
                     onValueChange={(value) => {
                       field.onChange(value);
-                      updateClientName(value);
+                      handleApartmentChange(value);
                     }}
                     defaultValue={field.value}
                     value={field.value}
@@ -222,6 +204,37 @@ export function CleaningForm({
                           value={apartment.id.toString()}
                         >
                           {apartment.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="clientId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>管理会社</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    disabled={isSubmitting || !form.watch("apartmentId")}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="管理会社を選択" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {clients.map((client) => (
+                        <SelectItem
+                          key={client.id}
+                          value={client.id.toString()}
+                        >
+                          {client.name}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -255,18 +268,23 @@ export function CleaningForm({
                 </FormItem>
               )}
             />
-            {selectedClientName && (
-              <div className="rounded-md border p-3 bg-muted/50">
-                <div className="text-sm font-medium">クライアント</div>
-                <div className="mt-1">{selectedClientName}</div>
-              </div>
-            )}
             <div className="flex justify-end space-x-2 pt-4">
-              <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
                 キャンセル
               </Button>
               <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? (isEditing ? "更新中..." : "追加中...") : (isEditing ? "更新" : "追加")}
+                {isSubmitting
+                  ? isEditing
+                    ? "更新中..."
+                    : "追加中..."
+                  : isEditing
+                  ? "更新"
+                  : "追加"}
               </Button>
             </div>
           </form>
