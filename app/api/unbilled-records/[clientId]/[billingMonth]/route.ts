@@ -1,5 +1,6 @@
 import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { startOfMonth, endOfMonth } from "date-fns";
 import {
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
@@ -39,13 +40,13 @@ export async function GET(
       );
     }
 
-    const yearStr = billingMonth.substring(0, 4);
-    const monthStr = billingMonth.substring(4, 6);
-    const year = parseInt(yearStr);
-    const month = parseInt(monthStr) - 1; // JavaScriptの月は0-11
+    const year = parseInt(billingMonth.substring(0, 4));
+    const month = parseInt(billingMonth.substring(4, 6)) - 1; // JavaScriptの月は0-11
 
-    const startDate = new Date(year, month, 1);
-    const endDate = new Date(year, month + 1, 0);
+    // 月の初日と末日を正確に取得
+    const targetDate = new Date(year, month, 15); // 月の代表日を指定
+    const startDate = startOfMonth(targetDate);
+    const endDate = endOfMonth(targetDate);
 
     const records = await prisma.cleaningRecord.findMany({
       where: {
