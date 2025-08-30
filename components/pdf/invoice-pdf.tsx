@@ -1,7 +1,7 @@
 "use client";
 
 import { PDFViewer } from "@react-pdf/renderer";
-import { InvoiceWithDetails } from "../types";
+import { InvoiceWithDetails } from "../../app/dashboard/invoice/types";
 import { InvoicePDFDocument } from "./invoice-pdf-document";
 
 interface InvoicePDFProps {

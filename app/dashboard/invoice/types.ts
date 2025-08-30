@@ -1,11 +1,13 @@
 import {
   Client,
   Invoice,
-  InvoiceItem,
+  type InvoiceItem,
   CleaningRecord,
   Apartment,
   BillingInfo,
 } from "@prisma/client";
+
+export type { InvoiceItem };
 
 /**
  * 請求書アイテムの拡張型
