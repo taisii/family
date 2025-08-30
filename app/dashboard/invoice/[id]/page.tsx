@@ -11,8 +11,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ArrowLeft, Edit } from "lucide-react";
-import InvoicePDFViewer from "../_components/invoice-pdf-viewer";
 import InvoiceDirectDownload from "../_components/invoice-direct-download";
+import InvoicePDFViewer from "@/components/pdf/invoice-pdf-viewer";
 
 export default async function InvoiceDetailPage({
   params,

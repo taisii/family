@@ -6,7 +6,7 @@ import { Download, Loader2 } from "lucide-react";
 import { InvoiceWithDetails } from "../types";
 import { PDFDownloadLink } from "@react-pdf/renderer";
 import dayjs from "dayjs";
-import { InvoicePDFDocument } from "./invoice-pdf-document";
+import { InvoicePDFDocument } from "../../../../components/pdf/invoice-pdf-document";
 
 interface InvoiceDirectDownloadProps {
   invoice: InvoiceWithDetails;
