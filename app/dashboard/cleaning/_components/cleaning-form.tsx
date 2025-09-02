@@ -31,10 +31,11 @@ import {
 } from "@/components/ui/select";
 import { createCleaningRecord, updateCleaningRecord } from "../actions";
 import { toast } from "sonner";
+import { Dices } from "lucide-react";
 import { useCleaningData } from "../_hooks/useCleaningData";
 import { OperationOverlay } from "@/components/common";
 
-type CleaningRecordWithDetails = CleaningRecord & {
+export type CleaningRecordWithDetails = CleaningRecord & {
   apartment?: Apartment | null;
   client?: Client | null;
 };
@@ -45,6 +46,7 @@ type CleaningFormProps = {
   record?: CleaningRecordWithDetails | null;
   apartments: Apartment[];
   clients: Client[];
+  currentMonthCleaningRecords: CleaningRecordWithDetails[];
 };
 
 const formSchema = z.object({
@@ -62,6 +64,7 @@ export function CleaningForm({
   record,
   apartments,
   clients,
+  currentMonthCleaningRecords,
 }: CleaningFormProps) {
   const isEditing = !!record;
   const { refreshData } = useCleaningData();
@@ -88,6 +91,46 @@ export function CleaningForm({
       form.setValue("clientId", "");
       form.setValue("amount", undefined);
     }
+  };
+
+  const handleRandomSelectGrandMaster = () => {
+    // 1. "グランドマスター"クライアントを特定
+    const grandMasterClient = clients.find(
+      (client) => client.name === "グランドマスター"
+    );
+    if (!grandMasterClient) {
+      toast.info("「グランドマスター」というクライアントが見つかりません。");
+      return;
+    }
+
+    // 2. グランドマスターの物件をリストアップ
+    const grandMasterApartments = apartments.filter(
+      (apt) => apt.clientId === grandMasterClient.id
+    );
+
+    // 3. 今月訪問済みのアパートIDのセットを作成
+    const visitedApartmentIds = new Set(
+      currentMonthCleaningRecords.map((rec) => rec.apartmentId)
+    );
+
+    // 4. 未訪問の物件候補を絞り込み
+    const availableApartments = grandMasterApartments.filter(
+      (apt) => !visitedApartmentIds.has(apt.id)
+    );
+
+    if (availableApartments.length === 0) {
+      toast.info("今月訪問できるグランドマスターの物件はありません。");
+      return;
+    }
+
+    // 5. ランダムに1つ選択 & 6. フォームに値を設定
+    const randomApartment =
+      availableApartments[
+        Math.floor(Math.random() * availableApartments.length)
+      ];
+    form.setValue("apartmentId", randomApartment.id.toString());
+    handleApartmentChange(randomApartment.id.toString());
+    toast.success(`「${randomApartment.name}」を選択しました。`);
   };
 
   useEffect(() => {
@@ -183,31 +226,47 @@ export function CleaningForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>アパート</FormLabel>
-                  <Select
-                    onValueChange={(value) => {
-                      field.onChange(value);
-                      handleApartmentChange(value);
-                    }}
-                    defaultValue={field.value}
-                    value={field.value}
-                    disabled={isSubmitting}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="アパートを選択" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {apartments.map((apartment) => (
-                        <SelectItem
-                          key={apartment.id}
-                          value={apartment.id.toString()}
-                        >
-                          {apartment.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="flex items-center gap-2">
+                    <div className="flex-grow">
+                      <Select
+                        onValueChange={(value) => {
+                          field.onChange(value);
+                          handleApartmentChange(value);
+                        }}
+                        defaultValue={field.value}
+                        value={field.value}
+                        disabled={isSubmitting}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="アパートを選択" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {apartments.map((apartment) => (
+                            <SelectItem
+                              key={apartment.id}
+                              value={apartment.id.toString()}
+                            >
+                              {apartment.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {!isEditing && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={handleRandomSelectGrandMaster}
+                        className="flex-shrink-0"
+                        title="グランドマスター物件をランダム入力"
+                      >
+                        <Dices className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}

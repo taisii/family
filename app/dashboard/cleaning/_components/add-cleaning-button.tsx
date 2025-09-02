@@ -3,17 +3,19 @@
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { useState } from "react";
-import { CleaningForm } from "./cleaning-form";
+import { CleaningForm, CleaningRecordWithDetails } from "./cleaning-form";
 import { Apartment, Client } from "@prisma/client";
 
 type AddCleaningButtonProps = {
   apartments: Apartment[];
   clients: Client[];
+  currentMonthCleaningRecords: CleaningRecordWithDetails[];
 };
 
 export function AddCleaningButton({
   apartments,
   clients,
+  currentMonthCleaningRecords,
 }: AddCleaningButtonProps) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   // We don't actually need any operations from the provider here
@@ -44,6 +46,7 @@ export function AddCleaningButton({
           record={null}
           apartments={apartments}
           clients={clients}
+          currentMonthCleaningRecords={currentMonthCleaningRecords}
         />
       )}
     </>
