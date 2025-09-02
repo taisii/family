@@ -26,7 +26,11 @@ function CleaningContent() {
           清掃記録を管理し、追加・編集・削除できます。
         </p>
       </div>
-      <AddCleaningButton apartments={apartments} clients={clients} />
+      <AddCleaningButton
+        apartments={apartments}
+        clients={clients}
+        currentMonthCleaningRecords={currentMonthCleaningRecords}
+      />
     </div>
   );
 

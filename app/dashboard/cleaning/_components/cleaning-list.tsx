@@ -13,13 +13,8 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2 } from "lucide-react";
-import { CleaningForm } from "./cleaning-form";
+import { CleaningForm, CleaningRecordWithDetails } from "./cleaning-form";
 import { DeleteCleaningDialog } from "./delete-cleaning-dialog";
-
-type CleaningRecordWithDetails = CleaningRecord & {
-  apartment?: Apartment | null;
-  client?: Client | null;
-};
 
 type CleaningListProps = {
   cleaningRecords: CleaningRecordWithDetails[];
@@ -137,6 +132,7 @@ export function CleaningList({
           record={selectedRecord}
           apartments={apartments}
           clients={clients}
+          currentMonthCleaningRecords={currentMonthCleaningRecords}
         />
       )}
 
