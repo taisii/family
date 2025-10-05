@@ -4,7 +4,7 @@ import {
   SessionNotFoundError,
   UserNotFoundError,
   DatabaseError,
-} from "@/service/user";
+} from "@/features/user";
 import { prisma } from "@/lib/prisma"; // prismaインスタンスを直接利用
 import type { BillingInfo } from "@prisma/client";
 

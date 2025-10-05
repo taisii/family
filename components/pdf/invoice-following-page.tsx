@@ -1,5 +1,5 @@
 import { Page, View, Text } from "@react-pdf/renderer";
-import { InvoiceWithDetails, InvoiceItemWithDetails } from "@/app/dashboard/invoice/types";
+import { InvoiceItemWithDetails, InvoiceWithDetails } from "@/features/invoice";
 import { styles } from "./pdf-styles";
 import { PageHeader } from "./parts/page-header";
 import { ItemsTable } from "./parts/items-table";

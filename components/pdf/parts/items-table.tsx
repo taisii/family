@@ -5,7 +5,7 @@ import {
   formatPDFDate,
   getFirstDayOfBillingMonth,
 } from "../pdf-styles";
-import { InvoiceItemWithDetails, InvoiceWithDetails } from "@/app/dashboard/invoice/types";
+import { InvoiceItemWithDetails, InvoiceWithDetails } from "@/features/invoice";
 
 interface ItemsTableProps {
   invoice: InvoiceWithDetails;

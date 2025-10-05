@@ -4,8 +4,8 @@ import {
   SessionNotFoundError,
   UserNotFoundError,
   DatabaseError,
-} from "@/service/user";
-import { getCleaningRecordsByUserId } from "@/service/cleaning";
+} from "@/features/user";
+import { getCleaningRecordsByUserId } from "@/features/cleaning";
 import type { CleaningRecord } from "@prisma/client";
 
 export async function GET() {

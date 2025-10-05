@@ -1,0 +1,31 @@
+# Architecture Overview
+
+## Feature-oriented structure
+- `features/` collects all domain logic in cohesive modules that are easy for language models (and humans) to navigate.
+- Each feature (e.g. `apartments`, `billing`, `cleaning`, `invoice`, `clients`, `user`) follows a consistent layout:
+  - `components/`: UI building blocks that render the feature.
+  - `hooks/`: client-side state and data hooks exposed as named exports.
+  - `server/`: server actions (`"use server"`) that mutate data and revalidate routes.
+  - `data/`: Prisma-backed query helpers that encapsulate raw data access.
+  - `index.ts`: barrel file that re-exports the public surface so consumers can simply `import {...} from "@/features/<feature>"`.
+- This pattern keeps UI, hooks, and data logic colocated by domain, greatly improving promptability for LLMs.
+
+## Cross-cutting modules
+- `features/user/` exposes authentication helpers (`service.ts`) and the `useUserRole` hook under a common namespace.
+- `shared/hooks/` contains reusable presentation-level hooks (currently `use-media-query`) and provides its own barrel export.
+- Existing design-system primitives continue to live in `components/ui` and `components/common`.
+
+## App layer usage
+- Route components in `app/dashboard/**` now import everything from the corresponding `features/*` barrels instead of deep relative paths.
+- API routes under `app/api/**` depend on the same feature data/services, ensuring a single source of truth for domain queries and mutations.
+- PDF rendering components in `components/pdf/**` consume the exported feature types so their props remain in sync with the invoice domain models.
+
+## Naming & exports
+- All exports are named (no default exports) so that re-exports stay deterministic and easy to autocomplete.
+- Hooks follow the `use-<name>.ts` file naming convention and re-exported via feature barrels.
+- Server actions expose semantic verbs (e.g. `createApartment`, `deleteCleaningRecord`) while data helpers use `get*` naming, making command vs. query intent obvious.
+
+## How to extend
+1. Add new functionality under the relevant `features/<domain>` folder, mirroring the existing sub-folder pattern.
+2. Re-export the new module from the feature's `index.ts` so downstream code can access it via the barrel import.
+3. When introducing shared utilities, place them under `shared/` (for client utilities) or `lib/` (for framework-level helpers) and document them here if they affect cross-feature usage.

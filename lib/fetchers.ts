@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
+import type { InvoiceWithDetails } from "@/features/invoice";
 import type {
   Client,
   Apartment,
@@ -58,7 +58,7 @@ export const fetchStandardItems = async (
 // それをベースにしたAPIレスポンス用の型であるべきです。
 // APIルートが CleaningRecord & { apartment: Apartment } を返すようになったので、それに合わせる。
 // CleaningRecordWithApartment をインポートして使用する。
-import type { CleaningRecordWithApartment } from "@/app/dashboard/invoice/_components/cleaning-records-table";
+import type { CleaningRecordWithApartment } from "@/features/invoice";
 
 export const fetchUnbilledCleaningRecords = async (
   url: string

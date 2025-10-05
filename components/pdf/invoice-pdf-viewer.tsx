@@ -1,6 +1,6 @@
 "use client";
 
-import { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
+import { InvoiceWithDetails } from "@/features/invoice";
 import dynamic from "next/dynamic";
 
 // PDFコンポーネントをクライアントサイドでのみ読み込む

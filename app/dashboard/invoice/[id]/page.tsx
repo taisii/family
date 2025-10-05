@@ -1,6 +1,6 @@
 import { redirect, notFound } from "next/navigation";
 import { auth } from "@/auth";
-import { getInvoiceById } from "../actions";
+import { getInvoiceById, InvoiceDirectDownload } from "@/features/invoice";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +11,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ArrowLeft, Edit } from "lucide-react";
-import InvoiceDirectDownload from "../_components/invoice-direct-download";
 import InvoicePDFViewer from "@/components/pdf/invoice-pdf-viewer";
 
 export default async function InvoiceDetailPage({

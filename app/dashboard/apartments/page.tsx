@@ -2,11 +2,13 @@
 
 import { Suspense, useEffect } from "react";
 import { Client } from "@prisma/client";
-import { ApartmentList } from "./_components/apartment-list";
-import { AddApartmentButton } from "./_components/add-apartment-button";
-import { useApartmentData } from "./_hooks/useApartmentData";
+import {
+  AddApartmentButton,
+  ApartmentList,
+  useApartmentData,
+} from "@/features/apartments";
 import { ErrorState, LoadingState } from "@/components/common";
-import { useUserRole } from "@/app/hooks/useUserRole";
+import { useUserRole } from "@/features/user";
 import { useRouter } from "next/navigation";
 
 /**

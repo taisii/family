@@ -4,7 +4,7 @@ import {
   SessionNotFoundError,
   UserNotFoundError,
   DatabaseError,
-} from "@/service/user"; // 修正したserviceからインポート
+} from "@/features/user"; // 修正したserviceからインポート
 
 export async function GET() {
   try {

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import InvoiceCreationForm from "../_components/invoice-creation-form";
-import { getAllClients } from "@/app/dashboard/clients/actions";
+import { InvoiceCreationForm } from "@/features/invoice";
+import { getAllClients } from "@/features/clients";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 

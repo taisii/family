@@ -1,10 +1,12 @@
 "use client";
 
 import { Suspense } from "react";
-import { CleaningList } from "./_components/cleaning-list";
-import { AddCleaningButton } from "./_components/add-cleaning-button";
 import { LoadingState, ErrorState } from "@/components/common";
-import { useCleaningData } from "./_hooks/useCleaningData";
+import {
+  AddCleaningButton,
+  CleaningList,
+  useCleaningData,
+} from "@/features/cleaning";
 
 // データ表示用コンポーネント
 function CleaningContent() {

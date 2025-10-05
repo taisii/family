@@ -2,7 +2,7 @@ import { Page, View, Text } from "@react-pdf/renderer";
 import {
   InvoiceWithDetails,
   InvoiceItemWithDetails,
-} from "@/app/dashboard/invoice/types";
+} from "@/features/invoice";
 import { styles } from "./pdf-styles";
 import { PageHeader } from "./parts/page-header";
 import { AddressInfo } from "./parts/address-info";

@@ -4,7 +4,7 @@ import {
   SessionNotFoundError,
   UserNotFoundError,
   DatabaseError,
-} from "@/service/user";
+} from "@/features/user";
 
 export async function GET() {
   try {

@@ -1,10 +1,12 @@
 "use client";
 
 import { Suspense } from "react";
-import { BillingInfoList } from "./_components/billing-info-list";
-import { AddBillingInfoButton } from "./_components/add-billing-info-button";
-import { useBillingInfoData } from "./_hooks/useBillingInfoData";
 import { ErrorState, LoadingState } from "@/components/common";
+import {
+  AddBillingInfoButton,
+  BillingInfoList,
+  useBillingInfoData,
+} from "@/features/billing";
 
 /**
  * ヘッダーコンポーネント

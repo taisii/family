@@ -4,11 +4,11 @@ import {
   SessionNotFoundError,
   UserNotFoundError,
   DatabaseError,
-} from "@/service/user";
+} from "@/features/user";
 import {
   getInvoicesWithDetailsByUserId,
   type InvoiceWithDetails,
-} from "@/service/invoices";
+} from "@/features/invoice";
 
 export async function GET() {
   try {

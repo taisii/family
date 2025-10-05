@@ -4,7 +4,7 @@ import {
   SessionNotFoundError,
   UserNotFoundError,
   DatabaseError,
-} from "@/service/user";
+} from "@/features/user";
 import { prisma } from "@/lib/prisma";
 import type { StandardItem } from "@prisma/client";
 

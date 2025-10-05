@@ -6,7 +6,7 @@ import {
   SessionNotFoundError,
   UserNotFoundError,
   DatabaseError,
-} from "@/service/user"; // 現在のインポートパス @/service/user を使用します
+} from "@/features/user";
 
 // CleaningRecordWithApartment のような型が必要な場合はここで定義するか、
 // 共通の型ファイルからインポートします。

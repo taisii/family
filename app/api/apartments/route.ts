@@ -4,8 +4,8 @@ import {
   SessionNotFoundError,
   UserNotFoundError,
   DatabaseError,
-} from "@/service/user";
-import { getAllApartments } from "@/service/apartments";
+} from "@/features/user";
+import { getAllApartments } from "@/features/apartments";
 import type { Apartment } from "@prisma/client";
 
 export async function GET() {
