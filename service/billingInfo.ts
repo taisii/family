@@ -34,21 +34,6 @@ export async function getAllByUserId(
   return ok(billingInfos);
 }
 
-export async function getById(
-  userId: number,
-  id: number,
-): Promise<Result<BillingInfo | null>> {
-  if (!userId || !id) {
-    return err(serviceError.validation("ユーザーIDと請求元IDが必要です。"));
-  }
-
-  const billingInfo = await prisma.billingInfo.findFirst({
-    where: { id, userId },
-  });
-
-  return ok(billingInfo);
-}
-
 export async function create(
   userId: number,
   data: CreateBillingInfoDto,

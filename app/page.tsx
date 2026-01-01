@@ -1,3 +1,4 @@
+import { ClipboardList, Receipt, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -69,6 +70,50 @@ export default async function Home() {
             )}
           </CardFooter>
         </Card>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card className="text-left">
+            <CardHeader>
+              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center mb-2">
+                <ClipboardList className="h-5 w-5 text-primary" />
+              </div>
+              <CardTitle className="text-lg">清掃記録管理</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription className="text-sm">
+                日々の清掃作業を簡単に記録。アパートごとの作業履歴を一元管理できます。
+              </CardDescription>
+            </CardContent>
+          </Card>
+
+          <Card className="text-left">
+            <CardHeader>
+              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center mb-2">
+                <Receipt className="h-5 w-5 text-primary" />
+              </div>
+              <CardTitle className="text-lg">請求書作成</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription className="text-sm">
+                清掃記録から請求書を自動生成。PDF出力にも対応しています。
+              </CardDescription>
+            </CardContent>
+          </Card>
+
+          <Card className="text-left">
+            <CardHeader>
+              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center mb-2">
+                <TrendingUp className="h-5 w-5 text-primary" />
+              </div>
+              <CardTitle className="text-lg">収益可視化</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription className="text-sm">
+                月別の請求額をダッシュボードで確認。ビジネスの状況を把握できます。
+              </CardDescription>
+            </CardContent>
+          </Card>
+        </div>
 
         <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground px-4">
           <span>© {new Date().getFullYear()} アパート清掃業務管理システム</span>

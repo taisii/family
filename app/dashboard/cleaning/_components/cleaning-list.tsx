@@ -3,6 +3,7 @@
 import type { Apartment, CleaningRecord, Client } from "@prisma/client";
 import dayjs from "dayjs";
 import { Pencil, Trash2 } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,10 +25,13 @@ type CleaningListProps = {
 };
 
 export function CleaningList({
+  cleaningRecords,
   currentMonthCleaningRecords,
   apartments,
   clients,
 }: CleaningListProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [selectedRecord, setSelectedRecord] =
     useState<CleaningRecordWithDetails | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -51,13 +55,74 @@ export function CleaningList({
     setSelectedRecord(null);
   };
 
+  const statusParam = searchParams.get("status");
+  const monthParam = searchParams.get("month");
+  const isUnbilledPrevious =
+    statusParam === "unbilled" && monthParam === "previous";
+
+  const previousMonthStart = dayjs().subtract(1, "month").startOf("month");
+
+  const unbilledPreviousRecords = cleaningRecords.filter((record) => {
+    const cleaningDate = dayjs(record.cleaningDate);
+    const hasInvoiceItems = (record.invoiceItems?.length ?? 0) > 0;
+    const isPreviousMonth = cleaningDate.isSame(previousMonthStart, "month");
+    return !record.isCancelled && !hasInvoiceItems && isPreviousMonth;
+  });
+
+  const displayRecords = isUnbilledPrevious
+    ? unbilledPreviousRecords
+    : currentMonthCleaningRecords;
+
+  const handleShowAll = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("status");
+    params.delete("month");
+    const query = params.toString();
+    router.push(`/dashboard/cleaning${query ? `?${query}` : ""}`);
+  };
+
+  const handleShowUnbilled = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("status", "unbilled");
+    params.set("month", "previous");
+    router.push(`/dashboard/cleaning?${params.toString()}`);
+  };
+
   return (
     <div className="overflow-auto">
-      <div className="mb-4">
-        <h2 className="text-lg font-semibold">今月の清掃記録</h2>
-        <p className="text-sm text-muted-foreground">
-          {dayjs().format("YYYY年MM月")}の清掃記録
-        </p>
+      <div className="mb-4 space-y-3">
+        <div className="inline-flex rounded-lg bg-muted p-1">
+          <Button
+            type="button"
+            variant={isUnbilledPrevious ? "ghost" : "secondary"}
+            size="sm"
+            onClick={handleShowAll}
+            className="rounded-md"
+          >
+            すべて
+          </Button>
+          <Button
+            type="button"
+            variant={isUnbilledPrevious ? "secondary" : "ghost"}
+            size="sm"
+            onClick={handleShowUnbilled}
+            className="rounded-md"
+          >
+            未請求（前月）
+          </Button>
+        </div>
+        <div>
+          <h2 className="text-lg font-semibold">
+            {isUnbilledPrevious ? "前月の未請求清掃記録" : "今月の清掃記録"}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {isUnbilledPrevious
+              ? `${dayjs()
+                  .subtract(1, "month")
+                  .format("YYYY年MM月")}の未請求記録`
+              : `${dayjs().format("YYYY年MM月")}の清掃記録`}
+          </p>
+        </div>
       </div>
       <Table>
         <TableHeader>
@@ -75,14 +140,16 @@ export function CleaningList({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {currentMonthCleaningRecords.length === 0 ? (
+          {displayRecords.length === 0 ? (
             <TableRow>
               <TableCell colSpan={7} className="text-center h-24">
-                今月の清掃記録がありません
+                {isUnbilledPrevious
+                  ? "前月の未請求清掃記録がありません"
+                  : "今月の清掃記録がありません"}
               </TableCell>
             </TableRow>
           ) : (
-            currentMonthCleaningRecords.map((record) => (
+            displayRecords.map((record) => (
               <TableRow key={record.id}>
                 {/* ID列はモバイルでは非表示 */}
                 <TableCell className="hidden md:table-cell">

@@ -349,26 +349,3 @@ export async function update(
 
   return ok(invoiceWithDetails as InvoiceWithDetails);
 }
-
-export async function remove(
-  userId: number,
-  id: number,
-): Promise<Result<null>> {
-  if (!userId || !id) {
-    return err(serviceError.validation("ユーザーIDと請求書IDが必要です。"));
-  }
-
-  const existingInvoice = await prisma.invoice.findFirst({
-    where: { id, userId },
-  });
-  if (!existingInvoice) {
-    return err(serviceError.notFound("削除対象の請求書が見つかりません。"));
-  }
-
-  await prisma.$transaction(async (tx) => {
-    await tx.invoiceItem.deleteMany({ where: { invoiceId: id } });
-    await tx.invoice.delete({ where: { id } });
-  });
-
-  return ok(null);
-}

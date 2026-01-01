@@ -4,7 +4,8 @@ import type { Apartment, Client } from "@prisma/client";
 import { PlusCircle } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CleaningForm, type CleaningRecordWithDetails } from "./cleaning-form";
+import { AddCleaningModal } from "./add-cleaning-modal";
+import type { CleaningRecordWithDetails } from "./cleaning-form";
 
 type AddCleaningButtonProps = {
   apartments: Apartment[];
@@ -40,10 +41,9 @@ export function AddCleaningButton({
       </Button>
 
       {isFormOpen && (
-        <CleaningForm
+        <AddCleaningModal
           isOpen={isFormOpen}
           onClose={handleCloseForm}
-          record={null}
           apartments={apartments}
           clients={clients}
           currentMonthCleaningRecords={currentMonthCleaningRecords}

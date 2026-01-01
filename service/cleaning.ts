@@ -1,4 +1,9 @@
-import type { Apartment, CleaningRecord, Client } from "@prisma/client";
+import type {
+  Apartment,
+  CleaningRecord,
+  Client,
+  InvoiceItem,
+} from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { serviceError } from "@/service/errors";
 import { err, ok, type Result } from "@/service/result";
@@ -6,6 +11,7 @@ import { err, ok, type Result } from "@/service/result";
 export type CleaningRecordWithRelations = CleaningRecord & {
   apartment: Apartment | null;
   client: Client | null;
+  invoiceItems?: InvoiceItem[];
 };
 
 export type CreateCleaningDto = {
@@ -30,6 +36,7 @@ export async function getByUserId(
     include: {
       apartment: true,
       client: true,
+      invoiceItems: true,
     },
   });
 

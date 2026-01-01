@@ -1,9 +1,9 @@
 "use client";
 
 import type { CleaningRecord } from "@prisma/client";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { OperationOverlay } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -52,7 +52,6 @@ export function DeleteCleaningDialog({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent>
-        <OperationOverlay isLoading={isDeleting} message="削除中..." />
         <DialogHeader>
           <DialogTitle>清掃記録の削除</DialogTitle>
           <DialogDescription>
@@ -68,6 +67,7 @@ export function DeleteCleaningDialog({
             onClick={handleDelete}
             disabled={isDeleting}
           >
+            {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
             {isDeleting ? "削除中..." : "削除"}
           </Button>
         </DialogFooter>
