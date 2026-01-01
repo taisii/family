@@ -276,6 +276,7 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
     try {
       const updateData = {
         id: values.id,
+        clientId: parseInt(values.clientId, 10),
         billingMonth: values.billingMonth,
         issueDate: new Date(values.issueDate),
         memo: values.memo || null,
@@ -296,7 +297,7 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
         await globalMutate(`/api/invoices/${values.id}`); // 個別請求書 (もしあれば)
         router.push(`/dashboard/invoice/${values.id}`);
       } else {
-        toast.error(`更新に失敗しました: ${result.error}`);
+        toast.error(`更新に失敗しました: ${result.error.message}`);
       }
     } catch (error) {
       console.error("Error updating invoice:", error);

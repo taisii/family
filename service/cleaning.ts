@@ -1,42 +1,139 @@
 import type { Apartment, CleaningRecord, Client } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { serviceError } from "@/service/errors";
+import { err, ok, type Result } from "@/service/result";
 
-// Define a type for the cleaning record with included relations
 export type CleaningRecordWithRelations = CleaningRecord & {
-  apartment: Apartment | null; // Apartment can be null if not set
-  client: Client | null; // Client can be null if not set
+  apartment: Apartment | null;
+  client: Client | null;
 };
 
-/**
- * Fetches cleaning records for a given user ID, including related apartment and client data.
- *
- * @param userId The ID of the user.
- * @returns A promise that resolves to an array of CleaningRecordWithRelations objects.
- * @throws Will throw an error if database operations fail.
- */
-export async function getCleaningRecordsByUserId(
+export type CreateCleaningDto = {
+  apartmentId: number;
+  clientId: number;
+  cleaningDate: Date;
+  amount: number;
+};
+
+export type UpdateCleaningDto = CreateCleaningDto & { id: number };
+
+export async function getByUserId(
   userId: number,
-): Promise<CleaningRecordWithRelations[]> {
+): Promise<Result<CleaningRecordWithRelations[]>> {
   if (!userId) {
-    console.warn("getCleaningRecordsByUserId called with no userId");
-    return [];
+    return err(serviceError.validation("ユーザーIDが必要です。"));
   }
 
-  try {
-    const cleaningRecords = await prisma.cleaningRecord.findMany({
-      where: { userId: userId },
-      orderBy: { createdAt: "desc" },
-      include: {
-        apartment: true,
-        client: true,
-      },
-    });
-    return cleaningRecords as CleaningRecordWithRelations[]; // Cast to ensure relations are typed
-  } catch (error) {
-    console.error(
-      `Error fetching cleaning records for user ID ${userId}:`,
-      error,
-    );
-    throw new Error("DATABASE_ERROR_FETCHING_CLEANING_RECORDS");
+  const cleaningRecords = await prisma.cleaningRecord.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    include: {
+      apartment: true,
+      client: true,
+    },
+  });
+
+  return ok(cleaningRecords as CleaningRecordWithRelations[]);
+}
+
+export async function create(
+  userId: number,
+  data: CreateCleaningDto,
+): Promise<Result<CleaningRecordWithRelations>> {
+  if (!userId) {
+    return err(serviceError.validation("ユーザーIDが必要です。"));
   }
+
+  const apartment = await prisma.apartment.findFirst({
+    where: { id: data.apartmentId, clientId: data.clientId },
+  });
+  if (!apartment) {
+    return err(serviceError.notFound("物件が見つかりません。"));
+  }
+
+  const newRecord = await prisma.cleaningRecord.create({
+    data: {
+      ...data,
+      userId,
+    },
+    include: {
+      apartment: true,
+      client: true,
+    },
+  });
+
+  return ok(newRecord as CleaningRecordWithRelations);
+}
+
+export async function update(
+  userId: number,
+  data: UpdateCleaningDto,
+): Promise<Result<CleaningRecordWithRelations>> {
+  if (!userId || !data.id) {
+    return err(serviceError.validation("ユーザーIDと記録IDが必要です。"));
+  }
+
+  const existingRecord = await prisma.cleaningRecord.findFirst({
+    where: { id: data.id, userId },
+  });
+  if (!existingRecord) {
+    return err(
+      serviceError.notFound("更新権限がないか、記録が見つかりません。"),
+    );
+  }
+
+  const apartment = await prisma.apartment.findFirst({
+    where: { id: data.apartmentId, clientId: data.clientId },
+  });
+  if (!apartment) {
+    return err(serviceError.notFound("物件が見つかりません。"));
+  }
+
+  const updatedRecord = await prisma.cleaningRecord.update({
+    where: { id: data.id },
+    data: {
+      apartmentId: data.apartmentId,
+      clientId: data.clientId,
+      cleaningDate: data.cleaningDate,
+      amount: data.amount,
+    },
+    include: {
+      apartment: true,
+      client: true,
+    },
+  });
+
+  return ok(updatedRecord as CleaningRecordWithRelations);
+}
+
+export async function remove(
+  userId: number,
+  id: number,
+): Promise<Result<null>> {
+  if (!userId || !id) {
+    return err(serviceError.validation("ユーザーIDと記録IDが必要です。"));
+  }
+
+  const existingRecord = await prisma.cleaningRecord.findFirst({
+    where: { id, userId },
+  });
+  if (!existingRecord) {
+    return err(
+      serviceError.notFound("削除権限がないか、記録が見つかりません。"),
+    );
+  }
+
+  const invoiceItem = await prisma.invoiceItem.findFirst({
+    where: { cleaningRecordId: id },
+  });
+  if (invoiceItem) {
+    return err(
+      serviceError.businessRule(
+        "この清掃記録は請求書に含まれているため削除できません。",
+      ),
+    );
+  }
+
+  await prisma.cleaningRecord.delete({ where: { id } });
+  return ok(null);
 }

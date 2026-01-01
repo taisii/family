@@ -29,7 +29,7 @@ export default async function EditInvoicePage({
   const result = await getInvoiceById(invoiceId);
 
   if (!result.success) {
-    throw new Error(result.error);
+    throw new Error(result.error.message);
   }
 
   if (!result.data) {

@@ -1,8 +1,7 @@
 import type { Apartment } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { getAllApartments } from "@/service/apartments";
+import { getAll } from "@/service/apartments";
 import {
-  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
@@ -10,10 +9,15 @@ import {
 
 export async function GET() {
   try {
-    await getCurrentAuthenticatedUser({ id: true }); // Ensure user is authenticated
-
-    const apartments: Apartment[] = await getAllApartments(); // Use new function
-    return NextResponse.json(apartments);
+    const currentUser = await getCurrentAuthenticatedUser({ id: true });
+    const result = await getAll();
+    if (!result.success) {
+      return NextResponse.json(
+        { error: result.error.message },
+        { status: result.error.statusCode },
+      );
+    }
+    return NextResponse.json(result.data as Apartment[]);
   } catch (error: unknown) {
     console.error("API Route Error fetching apartments:", error);
     let errorMessage = "物件データの取得中にサーバーエラーが発生しました";
@@ -25,13 +29,6 @@ export async function GET() {
     } else if (error instanceof UserNotFoundError) {
       errorMessage = "ユーザーデータが見つかりません";
       statusCode = 404;
-    } else if (error instanceof DatabaseError) {
-      errorMessage = `物件データの取得中にデータベースエラーが発生しました: ${error.message}`;
-    } else if (
-      error instanceof Error &&
-      error.message === "データベースからアパート情報の取得に失敗しました。"
-    ) {
-      errorMessage = error.message;
     } else if (
       error instanceof Error &&
       error.message.startsWith("Incomplete user data")

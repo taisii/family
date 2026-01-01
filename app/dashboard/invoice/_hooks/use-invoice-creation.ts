@@ -219,9 +219,15 @@ export function useInvoiceCreation() {
     value: string | number,
   ) => {
     const updatedItems = [...selectedStandardItems];
+    const nextValue =
+      field === "description"
+        ? String(value)
+        : typeof value === "string"
+          ? parseFloat(value) || 0
+          : value;
     updatedItems[index] = {
       ...updatedItems[index],
-      [field]: typeof value === "string" ? parseFloat(value) || 0 : value,
+      [field]: nextValue,
     };
     setSelectedStandardItems(updatedItems);
     form.setValue("standardItems", updatedItems);
@@ -255,7 +261,9 @@ export function useInvoiceCreation() {
         standardItems: values.standardItems || [],
       });
       if (!result.success) {
-        toast.error(result.error || "請求書の作成に失敗しました");
+        toast.error(
+          result.error.message || "請求書の作成に失敗しました",
+        );
         return;
       }
       toast.success("請求書を作成しました");

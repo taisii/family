@@ -41,7 +41,8 @@ export const ItemsTable = ({
               : formatPDFDate(getFirstDayOfBillingMonth(invoice.billingMonth))}
           </Text>
           <Text style={styles.tableCol2}>
-            {item.description || `${item.cleaningRecord?.apartment.name}`}
+            {item.description ||
+              `${item.cleaningRecord?.apartment?.name ?? ""}`}
           </Text>
           <Text style={styles.tableCol3}>
             {formatPDFCurrency(item.unitPrice)}

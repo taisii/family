@@ -2,7 +2,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { withAuthAction } from "@/lib/auth-wrapper";
-import { prisma } from "@/lib/prisma";
+import { serviceError } from "@/service/errors";
+import { err } from "@/service/result";
+import * as cleaningService from "@/service/cleaning";
 
 const CleaningRecordSchema = z.object({
   apartmentId: z.number({ error: "物件を選択してください。" }),
@@ -19,25 +21,19 @@ export type UpdateCleaningData = CreateCleaningData & { id: number };
 export async function createCleaningRecord(data: CreateCleaningData) {
   const validationResult = CleaningRecordSchema.safeParse(data);
   if (!validationResult.success) {
-    return {
-      success: false,
-      error: validationResult.error.issues.map((e) => e.message).join(", "),
-    };
+    return err(
+      serviceError.validation(
+        validationResult.error.issues.map((e) => e.message).join(", "),
+      ),
+    );
   }
 
   return withAuthAction(async (user) => {
-    const newRecord = await prisma.cleaningRecord.create({
-      data: {
-        ...validationResult.data,
-        userId: user.id,
-      },
-      include: {
-        apartment: true,
-        client: true,
-      },
-    });
-    revalidatePath("/dashboard/cleaning");
-    return newRecord;
+    const result = await cleaningService.create(user.id, validationResult.data);
+    if (result.success) {
+      revalidatePath("/dashboard/cleaning");
+    }
+    return result;
   });
 }
 
@@ -46,58 +42,28 @@ export async function updateCleaningRecord(data: UpdateCleaningData) {
     id: z.number(),
   }).safeParse(data);
   if (!validationResult.success) {
-    return {
-      success: false,
-      error: validationResult.error.issues.map((e) => e.message).join(", "),
-    };
+    return err(
+      serviceError.validation(
+        validationResult.error.issues.map((e) => e.message).join(", "),
+      ),
+    );
   }
 
   return withAuthAction(async (user) => {
-    const existingRecord = await prisma.cleaningRecord.findFirst({
-      where: { id: validationResult.data.id, userId: user.id },
-    });
-    if (!existingRecord) {
-      throw new Error("更新権限がないか、記録が見つかりません。");
+    const result = await cleaningService.update(user.id, validationResult.data);
+    if (result.success) {
+      revalidatePath("/dashboard/cleaning");
     }
-
-    const updatedRecord = await prisma.cleaningRecord.update({
-      where: { id: validationResult.data.id },
-      data: {
-        apartmentId: validationResult.data.apartmentId,
-        clientId: validationResult.data.clientId,
-        cleaningDate: validationResult.data.cleaningDate,
-        amount: validationResult.data.amount,
-      },
-      include: {
-        apartment: true,
-        client: true,
-      },
-    });
-    revalidatePath("/dashboard/cleaning");
-    return updatedRecord;
+    return result;
   });
 }
 
 export async function deleteCleaningRecord(id: number) {
   return withAuthAction(async (user) => {
-    const existingRecord = await prisma.cleaningRecord.findFirst({
-      where: { id: id, userId: user.id },
-    });
-    if (!existingRecord) {
-      throw new Error("削除権限がないか、記録が見つかりません。");
+    const result = await cleaningService.remove(user.id, id);
+    if (result.success) {
+      revalidatePath("/dashboard/cleaning");
     }
-
-    const invoiceItem = await prisma.invoiceItem.findFirst({
-      where: { cleaningRecordId: id },
-    });
-    if (invoiceItem) {
-      throw new Error("この清掃記録は請求書に含まれているため削除できません。");
-    }
-
-    await prisma.cleaningRecord.delete({
-      where: { id },
-    });
-    revalidatePath("/dashboard/cleaning");
-    return null;
+    return result;
   });
 }
