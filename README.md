@@ -47,10 +47,10 @@
 * **フォーム管理:** React Hook Form
 * **バリデーション:** Zod
 * **日付操作:** Day.js
-* **HTTPクライアント:** Axios
+* **HTTPクライアント:** Fetch API
 * **PDF生成:** @react-pdf/renderer
 * **アイコン:** Lucide React
-* **リンター・フォーマッター:** ESLint, Prettier (Next.jsデフォルト構成)
+* **リンター・フォーマッター:** Biome
 * **パッケージマネージャー:** npm または bun (package.jsonにbunの記載なし、npmの記載が主)
 
 ## セットアップ方法

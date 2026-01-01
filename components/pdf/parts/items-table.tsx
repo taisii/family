@@ -1,11 +1,14 @@
 import { Text, View } from "@react-pdf/renderer";
+import type {
+  InvoiceItemWithDetails,
+  InvoiceWithDetails,
+} from "@/app/dashboard/invoice/types";
 import {
-  styles,
   formatPDFCurrency,
   formatPDFDate,
   getFirstDayOfBillingMonth,
+  styles,
 } from "../pdf-styles";
-import { InvoiceItemWithDetails, InvoiceWithDetails } from "@/app/dashboard/invoice/types";
 
 interface ItemsTableProps {
   invoice: InvoiceWithDetails;
@@ -13,7 +16,11 @@ interface ItemsTableProps {
   emptyRows?: number;
 }
 
-export const ItemsTable = ({ invoice, items, emptyRows = 0 }: ItemsTableProps) => {
+export const ItemsTable = ({
+  invoice,
+  items,
+  emptyRows = 0,
+}: ItemsTableProps) => {
   return (
     <View style={styles.table}>
       {/* Table Header */}
@@ -47,17 +54,15 @@ export const ItemsTable = ({ invoice, items, emptyRows = 0 }: ItemsTableProps) =
       ))}
 
       {/* Empty Rows */}
-      {Array(emptyRows)
-        .fill(0)
-        .map((_, index) => (
-          <View key={`empty-${index}`} style={styles.tableRow}>
-            <Text style={styles.tableCol1}> </Text>
-            <Text style={styles.tableCol2}> </Text>
-            <Text style={styles.tableCol3}> </Text>
-            <Text style={styles.tableCol4}> </Text>
-            <Text style={styles.tableCol5}> </Text>
-          </View>
-        ))}
+      {Array.from({ length: emptyRows }, (_, index) => (
+        <View key={`empty-row-${items.length + index}`} style={styles.tableRow}>
+          <Text style={styles.tableCol1}> </Text>
+          <Text style={styles.tableCol2}> </Text>
+          <Text style={styles.tableCol3}> </Text>
+          <Text style={styles.tableCol4}> </Text>
+          <Text style={styles.tableCol5}> </Text>
+        </View>
+      ))}
     </View>
   );
 };

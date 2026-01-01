@@ -1,7 +1,9 @@
 "use client";
 
+import type { Apartment } from "@prisma/client";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
-import { Apartment } from "@prisma/client";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,10 +13,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { deleteApartment } from "../actions";
-import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 import { useApartmentData } from "../_hooks/useApartmentData";
+import { deleteApartment } from "../actions";
 
 type DeleteApartmentDialogProps = {
   isOpen: boolean;
@@ -34,7 +34,11 @@ export function DeleteApartmentDialog({
     setIsDeleting(true);
     try {
       // 削除処理を実行
-      await deleteApartment(apartment.id);
+      const result = await deleteApartment(apartment.id);
+      if (!result.success) {
+        toast.error(result.error || "削除に失敗しました");
+        return;
+      }
 
       // 処理完了後にトースト表示
       toast.success("アパートを削除しました");
@@ -46,7 +50,7 @@ export function DeleteApartmentDialog({
     } catch (error) {
       console.error("Error deleting apartment:", error);
       toast.error(
-        error instanceof Error ? error.message : "エラーが発生しました"
+        error instanceof Error ? error.message : "エラーが発生しました",
       );
     } finally {
       setIsDeleting(false);

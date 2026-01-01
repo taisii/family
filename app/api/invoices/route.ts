@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import {
-  getCurrentAuthenticatedUser,
-  SessionNotFoundError,
-  UserNotFoundError,
-  DatabaseError,
-} from "@/service/user";
-import {
   getInvoicesWithDetailsByUserId,
   type InvoiceWithDetails,
 } from "@/service/invoices";
+import {
+  DatabaseError,
+  getCurrentAuthenticatedUser,
+  SessionNotFoundError,
+  UserNotFoundError,
+} from "@/service/user";
 
 export async function GET() {
   try {
@@ -16,7 +16,7 @@ export async function GET() {
     const currentUser = await getCurrentAuthenticatedUser({ id: true });
     // 2. Fetch invoices with details using the user ID
     const invoices: InvoiceWithDetails[] = await getInvoicesWithDetailsByUserId(
-      currentUser.id
+      currentUser.id,
     );
 
     return NextResponse.json(invoices);

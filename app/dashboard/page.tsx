@@ -1,5 +1,5 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth } from "../../auth";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -8,8 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { auth } from "../../auth";
 
 export default async function Dashboard() {
   const session = await auth();

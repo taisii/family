@@ -1,5 +1,5 @@
+import type { Apartment, Client } from "@prisma/client";
 import useSWR from "swr";
-import { Client, Apartment } from "@prisma/client";
 import { fetchApartments, fetchClients } from "@/lib/fetchers";
 
 // APIエンドポイントのキー (このフックで取得するデータのまとまりを表す)
@@ -34,7 +34,7 @@ const fetchApartmentPageData = async () => {
     if (!client) {
       // 開発時にはエラーを出すなどして気づけるようにする
       console.warn(
-        `Apartment ${apt.id} has no matching client for clientId ${apt.clientId}`
+        `Apartment ${apt.id} has no matching client for clientId ${apt.clientId}`,
       );
       // 本番では、デフォルトのclientオブジェクトを割り当てるか、このアパートを除外するなどの処理が必要になる場合がある
       // ここでは、型エラーを避けるために、不完全なデータを返さないようにする（あるいは型を修正する）
@@ -54,7 +54,7 @@ const fetchApartmentPageData = async () => {
 export function useApartmentData() {
   const { data, error, isLoading, mutate } = useSWR(
     APARTMENT_PAGE_DATA_KEY,
-    fetchApartmentPageData
+    fetchApartmentPageData,
   );
 
   // apartments の型を (Apartment & { client: Client })[] に合わせる

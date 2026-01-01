@@ -1,11 +1,11 @@
 "use client";
 
 import { Document } from "@react-pdf/renderer";
-import { InvoiceWithDetails } from "../../app/dashboard/invoice/types";
+import { chunk } from "lodash";
+import type { InvoiceWithDetails } from "../../app/dashboard/invoice/types";
 import { InvoiceFirstPage } from "./invoice-first-page";
 import { InvoiceFollowingPage } from "./invoice-following-page";
 import { getFirstDayOfBillingMonth } from "./pdf-styles";
-import { chunk } from "lodash";
 
 // 1ページ目に表示する明細の最大行数
 const ITEMS_PER_FIRST_PAGE = 15;
@@ -39,7 +39,7 @@ export const InvoicePDFDocument = ({
   const followingPagesChunks = chunk(followingItems, ITEMS_PER_FOLLOWING_PAGE);
 
   const allPagesData = [firstPageItems, ...followingPagesChunks].filter(
-    (page) => page.length > 0
+    (page) => page.length > 0,
   );
   const totalPages = allPagesData.length;
 
@@ -48,11 +48,12 @@ export const InvoicePDFDocument = ({
       {allPagesData.map((items, pageIndex) => {
         const isLastPage = pageIndex === totalPages - 1;
         const pageNumber = pageIndex + 1;
+        const pageKey = `invoice-${invoice.id}-page-${pageNumber}`;
 
         if (pageIndex === 0) {
           return (
             <InvoiceFirstPage
-              key={pageIndex}
+              key={pageKey}
               invoice={invoice}
               items={items}
               pageNumber={pageNumber}
@@ -63,7 +64,7 @@ export const InvoicePDFDocument = ({
         } else {
           return (
             <InvoiceFollowingPage
-              key={pageIndex}
+              key={pageKey}
               invoice={invoice}
               items={items}
               pageNumber={pageNumber}

@@ -126,17 +126,20 @@ async function main() {
         create: {
           name: name,
         },
-      })
-    )
+      }),
+    ),
   );
 
   console.log(`Created ${clients.length} clients`);
 
   // クライアント名とIDのマッピングを作成
-  const clientMap = clients.reduce((map, client) => {
-    map[client.name] = client.id;
-    return map;
-  }, {} as Record<string, number>);
+  const clientMap = clients.reduce(
+    (map, client) => {
+      map[client.name] = client.id;
+      return map;
+    },
+    {} as Record<string, number>,
+  );
 
   // Create apartments
   let nextApartmentId = 1;
@@ -168,7 +171,7 @@ async function main() {
   const lastMonth = new Date(
     today.getFullYear(),
     today.getMonth() - 1,
-    today.getDate()
+    today.getDate(),
   );
 
   const cleaningRecords = await Promise.all([
@@ -219,7 +222,7 @@ async function main() {
   });
 
   console.log(
-    `Created invoice for ${invoice.billingMonth} with total: ${invoice.totalAmount}円`
+    `Created invoice for ${invoice.billingMonth} with total: ${invoice.totalAmount}円`,
   );
 
   // Create invoice items

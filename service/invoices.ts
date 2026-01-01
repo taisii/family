@@ -1,5 +1,12 @@
-import prisma from "@/lib/prisma";
-import type { Invoice, Client, BillingInfo, InvoiceItem, CleaningRecord, Apartment } from "@prisma/client";
+import type {
+  Apartment,
+  BillingInfo,
+  CleaningRecord,
+  Client,
+  Invoice,
+  InvoiceItem,
+} from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 // Define a more precise type for Invoice with all its details
 // This mirrors the includes used in the Prisma query.
@@ -7,9 +14,11 @@ export type InvoiceWithDetails = Invoice & {
   client: Client | null;
   billingInfo: BillingInfo | null;
   invoiceItems: (InvoiceItem & {
-    cleaningRecord: (CleaningRecord & {
-      apartment: Apartment | null;
-    }) | null;
+    cleaningRecord:
+      | (CleaningRecord & {
+          apartment: Apartment | null;
+        })
+      | null;
   })[];
 };
 
@@ -20,7 +29,9 @@ export type InvoiceWithDetails = Invoice & {
  * @returns A promise that resolves to an array of InvoiceWithDetails objects.
  * @throws Will throw an error if database operations fail.
  */
-export async function getInvoicesWithDetailsByUserId(userId: number): Promise<InvoiceWithDetails[]> {
+export async function getInvoicesWithDetailsByUserId(
+  userId: number,
+): Promise<InvoiceWithDetails[]> {
   if (!userId) {
     console.warn("getInvoicesWithDetailsByUserId called with no userId");
     return [];
@@ -53,7 +64,10 @@ export async function getInvoicesWithDetailsByUserId(userId: number): Promise<In
     // A cast might be needed if there are subtle differences or if strict type checking complains.
     return invoices as InvoiceWithDetails[];
   } catch (error) {
-    console.error(`Error fetching invoices with details for user ID ${userId}:`, error);
+    console.error(
+      `Error fetching invoices with details for user ID ${userId}:`,
+      error,
+    );
     throw new Error("DATABASE_ERROR_FETCHING_INVOICES_WITH_DETAILS");
   }
 }

@@ -1,17 +1,20 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { Apartment, Client } from "@prisma/client";
+import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 import { z } from "zod";
-import { Apartment, Client } from "@prisma/client";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -28,11 +31,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createApartment, updateApartment } from "../actions";
-import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useApartmentData } from "../_hooks/useApartmentData";
+import { createApartment, updateApartment } from "../actions";
 
 type ApartmentFormProps = {
   isOpen: boolean;
@@ -93,26 +93,28 @@ export function ApartmentForm({
     setIsSubmitting(true);
 
     try {
-      if (isEditing && apartment) {
-        // 非同期処理を実行
-        await updateApartment({
-          id: apartment.id,
-          name: values.name,
-          clientId: parseInt(values.clientId),
-          unitPrice: values.unitPrice,
-        });
+      const result =
+        isEditing && apartment
+          ? await updateApartment({
+              id: apartment.id,
+              name: values.name,
+              clientId: parseInt(values.clientId, 10),
+              unitPrice: values.unitPrice,
+            })
+          : await createApartment({
+              name: values.name,
+              clientId: parseInt(values.clientId, 10),
+              unitPrice: values.unitPrice,
+            });
 
-        toast.success("アパートを更新しました");
-      } else {
-        // 非同期処理を実行
-        await createApartment({
-          name: values.name,
-          clientId: parseInt(values.clientId),
-          unitPrice: values.unitPrice,
-        });
-
-        toast.success("アパートを追加しました");
+      if (!result.success) {
+        toast.error(result.error || "保存に失敗しました");
+        return;
       }
+
+      toast.success(
+        isEditing ? "アパートを更新しました" : "アパートを追加しました",
+      );
 
       // データをリフレッシュして最新の状態にする
       router.refresh();

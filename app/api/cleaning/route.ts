@@ -1,19 +1,19 @@
+import type { CleaningRecord } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { getCleaningRecordsByUserId } from "@/service/cleaning";
 import {
+  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
-  DatabaseError,
 } from "@/service/user";
-import { getCleaningRecordsByUserId } from "@/service/cleaning";
-import type { CleaningRecord } from "@prisma/client";
 
 export async function GET() {
   try {
     const currentUser = await getCurrentAuthenticatedUser({ id: true });
 
     const cleaningRecords: CleaningRecord[] = await getCleaningRecordsByUserId(
-      currentUser.id
+      currentUser.id,
     );
     return NextResponse.json(cleaningRecords);
   } catch (error: unknown) {

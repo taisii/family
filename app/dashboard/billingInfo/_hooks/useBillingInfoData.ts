@@ -1,5 +1,5 @@
+import type { BillingInfo } from "@prisma/client";
 import useSWR from "swr";
-import { BillingInfo } from "@prisma/client";
 import { fetchBillingInfos } from "@/lib/fetchers";
 
 const BILLING_INFOS_KEY = "/api/billing-infos";
@@ -11,7 +11,7 @@ const BILLING_INFOS_KEY = "/api/billing-infos";
 export function useBillingInfoData() {
   const { data, error, isLoading, mutate } = useSWR<BillingInfo[]>(
     BILLING_INFOS_KEY,
-    fetchBillingInfos
+    fetchBillingInfos,
   );
 
   return {

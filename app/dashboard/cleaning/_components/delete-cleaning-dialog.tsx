@@ -1,7 +1,9 @@
 "use client";
 
+import type { CleaningRecord } from "@prisma/client";
 import { useState } from "react";
-import { CleaningRecord } from "@prisma/client";
+import { toast } from "sonner";
+import { OperationOverlay } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,10 +13,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { deleteCleaningRecord } from "../actions";
-import { toast } from "sonner";
 import { useCleaningData } from "../_hooks/useCleaningData";
-import { OperationOverlay } from "@/components/common";
+import { deleteCleaningRecord } from "../actions";
 
 type DeleteCleaningDialogProps = {
   isOpen: boolean;

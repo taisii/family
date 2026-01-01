@@ -1,7 +1,7 @@
 "use server";
 
-import prisma from "@/lib/prisma";
-import { Client } from "@prisma/client";
+import type { Client } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 /**
  * すべてのクライアントを取得する

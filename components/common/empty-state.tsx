@@ -1,7 +1,7 @@
 "use client";
 
-import { ReactNode } from "react";
 import { InboxIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 type EmptyStateProps = {
   title?: string;

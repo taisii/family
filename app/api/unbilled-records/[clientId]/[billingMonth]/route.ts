@@ -1,12 +1,12 @@
-import { NextResponse, NextRequest } from "next/server";
+import dayjs from "dayjs";
+import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { startOfMonth, endOfMonth } from "date-fns";
 import {
+  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
-  DatabaseError,
-} from "@/service/user"; // 現在のインポートパス @/service/user を使用します
+} from "@/service/user";
 
 // CleaningRecordWithApartment のような型が必要な場合はここで定義するか、
 // 共通の型ファイルからインポートします。
@@ -18,8 +18,8 @@ import {
 // };
 
 export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ clientId: string; billingMonth: string }> }
+  _request: NextRequest,
+  { params }: { params: Promise<{ clientId: string; billingMonth: string }> },
 ) {
   const { clientId: clientIdString, billingMonth: billingMonthString } =
     await params;
@@ -30,23 +30,23 @@ export async function GET(
     // 修正点1: ユーザーIDを取得
     const currentUser = await getCurrentAuthenticatedUser({ id: true });
 
-    const clientId = parseInt(clientIdString);
+    const clientId = parseInt(clientIdString, 10);
     const billingMonth = billingMonthString;
 
-    if (isNaN(clientId) || !/^\d{6}$/.test(billingMonth)) {
+    if (Number.isNaN(clientId) || !/^\d{6}$/.test(billingMonth)) {
       return NextResponse.json(
         { error: "Invalid client ID or billing month format" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const year = parseInt(billingMonth.substring(0, 4));
-    const month = parseInt(billingMonth.substring(4, 6)) - 1; // JavaScriptの月は0-11
+    const year = parseInt(billingMonth.substring(0, 4), 10);
+    const month = parseInt(billingMonth.substring(4, 6), 10) - 1; // JavaScriptの月は0-11
 
     // 月の初日と末日を正確に取得
-    const targetDate = new Date(year, month, 15); // 月の代表日を指定
-    const startDate = startOfMonth(targetDate);
-    const endDate = endOfMonth(targetDate);
+    const targetDate = dayjs(new Date(year, month, 15));
+    const startDate = targetDate.startOf("month").toDate();
+    const endDate = targetDate.endOf("month").toDate();
 
     const records = await prisma.cleaningRecord.findMany({
       where: {

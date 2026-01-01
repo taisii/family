@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { Apartment, Client } from "@prisma/client";
-import { Button } from "@/components/ui/button";
+import type { Apartment, Client } from "@prisma/client";
 import { PlusCircle } from "lucide-react";
+import { useCallback, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { ApartmentForm } from "./apartment-form";
 
 type ApartmentWithClient = Apartment & { client: Client };

@@ -1,35 +1,21 @@
+import dayjs from "dayjs";
 import useSWR from "swr";
 import {
-  fetchCleaningRecords,
   fetchApartments,
+  fetchCleaningRecords,
   fetchClients,
-} from "@/lib/fetchers"; // 作成したフェッチャーをインポート
-import { startOfMonth, endOfMonth } from "date-fns";
+} from "@/lib/fetchers";
 
 // APIエンドポイントのキー
 const CLEANING_PAGE_DATA_KEY = "/api/cleaning-page-data"; // このキーは任意だが、データの内容を表すもの
 
 // フェッチャー関数: 複数のデータを並行して取得
 const fetchCleaningPageData = async () => {
-  // fetchCleaningRecords などは URL を引数に取るが、SWRConfig のグローバル fetcher が
-  // キー自体を URL として渡すため、ここではキーを直接渡す必要はない。
-  // もし fetcher が URL を期待する場合は、キーを URL に合わせるか、
-  // この関数内で fetchCleaningRecords('/api/cleaning') のように呼び出す。
-  // ここでは SWRConfig の fetcher がキーをそのまま使うと仮定し、
-  // 各 fetcher が内部で axios.get(key) を行うと想定。
-  // ただし、lib/fetchers.ts の実装は axios.get(url) となっているので、
-  // キーをURLに合わせるか、この関数でURLを渡す必要がある。
-  // 今回はキーをURLに合わせる方針で、各SWRフックを個別に使う方がシンプルかもしれない。
-  // 一旦、個別のSWRフックでデータを取得する形に変更する。
-
-  // このアプローチは、複数の独立したデータを1つのローディング/エラー状態で管理したい場合に有効。
-  // しかし、各データが独立してキャッシュ・再検証される方がSWRのメリットを活かしやすい場合もある。
-  // 今回は、元のフックが3つのデータをまとめて扱っていたため、それに倣う。
-  // ただし、キーの設計上、このままだとグローバルフェッチャーが '/api/cleaning-page-data' という
-  // 存在しないエンドポイントを叩こうとする。
-  // 解決策：このフェッチャー関数内で直接各APIを叩く。
+  // SWRのキーは仮想キーとして使い、実際の取得はここで各APIを叩く。
+  // fetchersはURLを受け取ってfetchで取得する実装になっているため、
+  // ここで明示的にURLを指定する。
   const [cleaningRecords, apartments, clients] = await Promise.all([
-    fetchCleaningRecords("/api/cleaning"), // fetcherに関数を渡すので、ここでURLを指定
+    fetchCleaningRecords("/api/cleaning"),
     fetchApartments("/api/apartments"),
     fetchClients("/api/clients"),
   ]);
@@ -43,7 +29,7 @@ const fetchCleaningPageData = async () => {
 export function useCleaningData() {
   const { data, error, isLoading, mutate } = useSWR(
     CLEANING_PAGE_DATA_KEY, // SWRキー
-    fetchCleaningPageData // フェッチャー関数
+    fetchCleaningPageData, // フェッチャー関数
     // SWRオプション (例: { refreshInterval: 60000 } )
   );
 
@@ -53,9 +39,9 @@ export function useCleaningData() {
   // const { isLoading: isOperationLoading, stopLoading } = useCleaningOperations();
 
   // 今月の清掃記録をフィルタリング
-  const now = new Date();
-  const start = startOfMonth(now); // 今月の初日の 00:00:00 を取得
-  const end = endOfMonth(now); // 今月の末日の 23:59:59.999 を取得
+  const now = dayjs();
+  const start = now.startOf("month").toDate();
+  const end = now.endOf("month").toDate();
 
   const currentMonthCleaningRecords =
     data?.cleaningRecords?.filter((record) => {

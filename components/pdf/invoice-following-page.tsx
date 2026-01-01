@@ -1,12 +1,15 @@
-import { Page, View, Text } from "@react-pdf/renderer";
-import { InvoiceWithDetails, InvoiceItemWithDetails } from "@/app/dashboard/invoice/types";
-import { styles } from "./pdf-styles";
-import { PageHeader } from "./parts/page-header";
-import { ItemsTable } from "./parts/items-table";
-import { PageFooter } from "./parts/page-footer";
-import { Totals } from "./parts/totals";
+import { Page, Text, View } from "@react-pdf/renderer";
+import type {
+  InvoiceItemWithDetails,
+  InvoiceWithDetails,
+} from "@/app/dashboard/invoice/types";
 import { BankInfo } from "./parts/bank-info";
+import { ItemsTable } from "./parts/items-table";
 import { Memo } from "./parts/memo";
+import { PageFooter } from "./parts/page-footer";
+import { PageHeader } from "./parts/page-header";
+import { Totals } from "./parts/totals";
+import { styles } from "./pdf-styles";
 
 interface InvoiceFollowingPageProps {
   invoice: InvoiceWithDetails;

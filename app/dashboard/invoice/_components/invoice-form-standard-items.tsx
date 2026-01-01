@@ -1,8 +1,17 @@
-import { StandardItem } from "@prisma/client";
-import { UseFormReturn, FieldPath } from "react-hook-form";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import type { StandardItem } from "@prisma/client";
 import { Edit2, X } from "lucide-react";
+import { useState } from "react";
+import type { FieldPath, UseFormReturn } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -11,19 +20,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useState } from "react";
-import { FormField } from "@/components/ui/form";
 import { formatCurrency } from "../utils/formatters";
 
 // 標準項目の選択用インターフェース
-export interface SelectedStandardItem {
+interface SelectedStandardItem {
   id: number;
   description: string;
   unitPrice: number;
@@ -36,7 +36,7 @@ interface StandardItemsFormFields {
 }
 
 interface InvoiceFormStandardItemsProps<
-  TFormValues extends StandardItemsFormFields
+  TFormValues extends StandardItemsFormFields,
 > {
   form: UseFormReturn<TFormValues>;
   standardItems: StandardItem[];
@@ -46,7 +46,7 @@ interface InvoiceFormStandardItemsProps<
   updateStandardItem: (
     index: number,
     field: keyof SelectedStandardItem,
-    value: string | number
+    value: string | number,
   ) => void;
 }
 
@@ -54,7 +54,7 @@ interface InvoiceFormStandardItemsProps<
  * 標準項目選択コンポーネント
  */
 export function InvoiceFormStandardItems<
-  TFormValues extends StandardItemsFormFields
+  TFormValues extends StandardItemsFormFields,
 >({
   form,
   standardItems,
@@ -82,7 +82,7 @@ export function InvoiceFormStandardItems<
         <Select
           onValueChange={(value) => {
             const selectedItem = standardItems.find(
-              (item) => item.id === parseInt(value)
+              (item) => item.id === parseInt(value, 10),
             );
             if (selectedItem) {
               addStandardItem(selectedItem);

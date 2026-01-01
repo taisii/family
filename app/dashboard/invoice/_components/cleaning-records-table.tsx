@@ -1,16 +1,16 @@
-import { Apartment, CleaningRecord } from "@prisma/client";
-import { Checkbox } from "@/components/ui/checkbox";
+import type { Apartment, CleaningRecord } from "@prisma/client";
+import dayjs from "dayjs";
 import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
-  TableFooter,
 } from "@/components/ui/table";
-import dayjs from "dayjs";
 
 // 拡張された清掃記録の型
 export type CleaningRecordWithApartment = CleaningRecord & {

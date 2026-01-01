@@ -1,7 +1,8 @@
-import { redirect, notFound } from "next/navigation";
-import { auth } from "@/auth";
-import { getInvoiceById } from "../actions";
+import { ArrowLeft, Edit } from "lucide-react";
 import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { auth } from "@/auth";
+import InvoicePDFViewer from "@/components/pdf/invoice-pdf-viewer";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,9 +11,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ArrowLeft, Edit } from "lucide-react";
 import InvoiceDirectDownload from "../_components/invoice-direct-download";
-import InvoicePDFViewer from "@/components/pdf/invoice-pdf-viewer";
+import { getInvoiceById } from "../actions";
 
 export default async function InvoiceDetailPage({
   params,
@@ -27,18 +27,24 @@ export default async function InvoiceDetailPage({
   }
 
   // 請求書IDの取得
-  const invoiceId = parseInt((await params).id);
+  const invoiceId = parseInt((await params).id, 10);
 
-  if (isNaN(invoiceId)) {
+  if (Number.isNaN(invoiceId)) {
     notFound();
   }
 
   // 請求書データの取得
-  const invoice = await getInvoiceById(invoiceId);
+  const result = await getInvoiceById(invoiceId);
 
-  if (!invoice) {
+  if (!result.success) {
+    throw new Error(result.error);
+  }
+
+  if (!result.data) {
     notFound();
   }
+
+  const invoice = result.data;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -67,7 +73,6 @@ export default async function InvoiceDetailPage({
       </div>
 
       <div className="grid grid-cols-1 gap-6">
-
         <Card>
           <CardHeader>
             <CardTitle>請求書PDF</CardTitle>

@@ -1,6 +1,6 @@
 import { Text, View } from "@react-pdf/renderer";
+import type { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
 import { styles } from "../pdf-styles";
-import { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
 
 // フォールバック値（billingInfoがない場合）
 const fallbackBillingInfo = {
@@ -46,9 +46,7 @@ export const AddressInfo = ({ invoice }: AddressInfoProps) => {
         <Text style={styles.bold}>請求元:</Text>
         <View style={{ marginTop: 5 }}>
           {billingInfo.postalCode && (
-            <Text style={styles.addressText}>
-              〒{billingInfo.postalCode}
-            </Text>
+            <Text style={styles.addressText}>〒{billingInfo.postalCode}</Text>
           )}
           {billingInfo.address && (
             <Text style={styles.addressText}>{billingInfo.address}</Text>

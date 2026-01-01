@@ -1,6 +1,6 @@
 import { Text, View } from "@react-pdf/renderer";
-import { styles, formatPDFCurrency, formatPDFDate } from "../pdf-styles";
-import { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
+import type { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
+import { formatPDFCurrency, formatPDFDate, styles } from "../pdf-styles";
 
 interface InvoiceSummaryProps {
   invoice: InvoiceWithDetails;

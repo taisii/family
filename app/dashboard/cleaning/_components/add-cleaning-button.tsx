@@ -1,10 +1,10 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import type { Apartment, Client } from "@prisma/client";
 import { PlusCircle } from "lucide-react";
 import { useState } from "react";
-import { CleaningForm, CleaningRecordWithDetails } from "./cleaning-form";
-import { Apartment, Client } from "@prisma/client";
+import { Button } from "@/components/ui/button";
+import { CleaningForm, type CleaningRecordWithDetails } from "./cleaning-form";
 
 type AddCleaningButtonProps = {
   apartments: Apartment[];

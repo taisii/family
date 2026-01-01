@@ -1,20 +1,20 @@
-import { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import type { BillingInfo, StandardItem } from "@prisma/client";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import useSWR, { mutate as globalMutate } from "swr";
-import { updateInvoiceAction } from "../actions";
-import { CleaningRecordWithApartment } from "../_components/cleaning-records-table";
-import { BillingInfo, StandardItem } from "@prisma/client";
-import { InvoiceWithDetails } from "../types";
+import { z } from "zod";
 import {
   fetchBillingInfos,
   fetchStandardItems,
   fetchUnbilledCleaningRecords,
 } from "@/lib/fetchers";
+import type { CleaningRecordWithApartment } from "../_components/cleaning-records-table";
+import { updateInvoice } from "../actions";
+import type { InvoiceWithDetails } from "../types";
 
 // APIキーの定義
 const BILLING_INFOS_KEY = "/api/billing-infos";
@@ -29,7 +29,7 @@ interface SelectedStandardItem {
 }
 
 // フォームのスキーマ定義
-export const invoiceEditFormSchema = z.object({
+const invoiceEditFormSchema = z.object({
   id: z.number(),
   clientId: z.string().min(1, "クライアントを選択してください"),
   billingMonth: z.string().min(1, "請求月を選択してください"),
@@ -44,7 +44,7 @@ export const invoiceEditFormSchema = z.object({
         description: z.string(),
         unitPrice: z.number().min(0),
         amount: z.number().min(1),
-      })
+      }),
     )
     .optional(),
 });
@@ -61,20 +61,26 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
   >([]);
 
   const initialCleaningRecordIds = invoice.invoiceItems
-    .filter((item) => item.cleaningRecordId)
-    .map((item) => item.cleaningRecordId!.toString());
+    .filter(
+      (item): item is typeof item & { cleaningRecordId: number } =>
+        item.cleaningRecordId != null,
+    )
+    .map((item) => item.cleaningRecordId.toString());
 
   const initialStandardItems = invoice.invoiceItems
-    .filter((item) => item.standardItemId)
+    .filter(
+      (item): item is typeof item & { standardItemId: number } =>
+        item.standardItemId != null,
+    )
     .map((item) => ({
-      id: item.standardItemId!,
+      id: item.standardItemId,
       description: item.description,
       unitPrice: item.unitPrice,
       amount: item.amount,
     }));
 
   const [selectedRecords, setSelectedRecords] = useState<string[]>(
-    initialCleaningRecordIds
+    initialCleaningRecordIds,
   );
   const [totalAmount, setTotalAmount] = useState(invoice.totalAmount);
   const [isSubmitting, setIsSubmitting] = useState(false); // フォーム送信用のローディング状態
@@ -106,11 +112,31 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
     },
   });
 
+  // 合計金額の計算
+  const calculateTotal = useCallback(
+    (
+      records: CleaningRecordWithApartment[],
+      selectedIds: string[],
+      currentStandardItems: SelectedStandardItem[] = [],
+    ) => {
+      const cleaningTotal = records
+        .filter((record) => selectedIds.includes(record.id.toString()))
+        .reduce((sum, record) => sum + record.amount, 0);
+      const standardItemsTotal = currentStandardItems.reduce(
+        (sum, item) => sum + item.unitPrice * item.amount,
+        0,
+      );
+      const total = cleaningTotal + standardItemsTotal;
+      setTotalAmount(total);
+    },
+    [],
+  );
+
   // エラーハンドリング
   useEffect(() => {
     if (billingInfosError) {
       toast.error(
-        billingInfosError.message || "請求元情報の取得に失敗しました"
+        billingInfosError.message || "請求元情報の取得に失敗しました",
       );
     }
     if (standardItemsError) {
@@ -140,7 +166,7 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
       // SWRのデータとは別に、既存の請求書に含まれる清掃記録もマージする必要がある。
       // このフェッチャーは「その月の未請求」のみを返すため、
       // 既存の請求書に含まれるものは別途 invoice.invoiceItems から取得する。
-    }
+    },
   );
 
   useEffect(() => {
@@ -160,7 +186,7 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
     // 重複を除去
     const uniqueRecords = combinedRecords.filter(
       (record, index, self) =>
-        index === self.findIndex((r) => r.id === record.id)
+        index === self.findIndex((r) => r.id === record.id),
     );
     setCleaningRecords(uniqueRecords);
 
@@ -170,24 +196,22 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
     fetchedUnbilledRecords,
     selectedRecords,
     selectedStandardItems,
+    calculateTotal,
   ]);
 
   useEffect(() => {
     if (unbilledRecordsError) {
       toast.error(
-        unbilledRecordsError.message || "未請求記録の取得に失敗しました"
+        unbilledRecordsError.message || "未請求記録の取得に失敗しました",
       );
     }
   }, [unbilledRecordsError]);
 
   // 清掃記録の選択状態変更時
   const handleRecordSelection = (recordId: string, checked: boolean) => {
-    let newSelectedRecords;
-    if (checked) {
-      newSelectedRecords = [...selectedRecords, recordId];
-    } else {
-      newSelectedRecords = selectedRecords.filter((id) => id !== recordId);
-    }
+    const newSelectedRecords = checked
+      ? [...selectedRecords, recordId]
+      : selectedRecords.filter((id) => id !== recordId);
     setSelectedRecords(newSelectedRecords);
     form.setValue("cleaningRecordIds", newSelectedRecords);
     calculateTotal(cleaningRecords, newSelectedRecords, selectedStandardItems);
@@ -220,7 +244,7 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
   const updateStandardItem = (
     index: number,
     field: keyof SelectedStandardItem,
-    value: string | number
+    value: string | number,
   ) => {
     const updatedItems = [...selectedStandardItems];
     let convertedValue: string | number;
@@ -239,23 +263,6 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
     calculateTotal(cleaningRecords, selectedRecords, updatedItems);
   };
 
-  // 合計金額の計算
-  const calculateTotal = (
-    records: CleaningRecordWithApartment[],
-    selectedIds: string[],
-    currentStandardItems: SelectedStandardItem[] = []
-  ) => {
-    const cleaningTotal = records
-      .filter((record) => selectedIds.includes(record.id.toString()))
-      .reduce((sum, record) => sum + record.amount, 0);
-    const standardItemsTotal = currentStandardItems.reduce(
-      (sum, item) => sum + item.unitPrice * item.amount,
-      0
-    );
-    const total = cleaningTotal + standardItemsTotal;
-    setTotalAmount(total);
-  };
-
   // フォーム送信処理
   const onSubmit = async (values: InvoiceEditFormValues) => {
     if (
@@ -272,14 +279,16 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
         billingMonth: values.billingMonth,
         issueDate: new Date(values.issueDate),
         memo: values.memo || null,
-        cleaningRecordIds: values.cleaningRecordIds.map((id) => parseInt(id)),
+        cleaningRecordIds: values.cleaningRecordIds.map((id) =>
+          parseInt(id, 10),
+        ),
         totalAmount,
         billingInfoId: values.billingInfoId
-          ? parseInt(values.billingInfoId)
+          ? parseInt(values.billingInfoId, 10)
           : undefined,
         standardItems: values.standardItems,
       };
-      const result = await updateInvoiceAction(updateData);
+      const result = await updateInvoice(updateData);
       if (result.success) {
         toast.success("請求書を更新しました");
         // 関連するSWRキャッシュを再検証
@@ -292,7 +301,7 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
     } catch (error) {
       console.error("Error updating invoice:", error);
       toast.error(
-        `請求書の更新中にエラーが発生しました: ${(error as Error).message}`
+        `請求書の更新中にエラーが発生しました: ${(error as Error).message}`,
       );
     } finally {
       setIsSubmitting(false);
