@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { prisma } from "./lib/prisma";
-import { findUserByGoogleId, DatabaseError } from "./service/user";
+import { DatabaseError, findUserByGoogleId } from "./service/user";
 
 export const {
   handlers: { GET, POST },
@@ -35,7 +35,9 @@ export const {
       if (account?.provider === "google" && user.email) {
         try {
           // ユーザーがデータベースに存在するか確認 (service関数を利用)
-          const existingUser = await findUserByGoogleId(user.email, { id: true });
+          const existingUser = await findUserByGoogleId(user.email, {
+            id: true,
+          });
 
           // ユーザーが存在しない場合は作成
           if (!existingUser) {
@@ -50,7 +52,10 @@ export const {
           }
           return true; // 認証成功
         } catch (error) {
-          console.error("ユーザー確認または作成中にエラーが発生しました:", error);
+          console.error(
+            "ユーザー確認または作成中にエラーが発生しました:",
+            error,
+          );
           if (error instanceof DatabaseError) {
             // DatabaseError の場合、詳細をログに出力し、ログインを拒否
             console.error("DatabaseError during signIn:", error.originalError);

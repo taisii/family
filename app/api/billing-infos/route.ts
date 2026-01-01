@@ -1,12 +1,12 @@
+import type { BillingInfo } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma"; // prismaインスタンスを直接利用
 import {
+  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
-  DatabaseError,
 } from "@/service/user";
-import { prisma } from "@/lib/prisma"; // prismaインスタンスを直接利用
-import type { BillingInfo } from "@prisma/client";
 
 export async function GET() {
   try {

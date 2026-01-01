@@ -1,12 +1,12 @@
+import type { Client } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { getAllClients } from "@/service/clients";
 import {
+  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
-  DatabaseError,
 } from "@/service/user";
-import { getAllClients } from "@/service/clients";
-import type { Client } from "@prisma/client";
 
 export async function GET() {
   try {

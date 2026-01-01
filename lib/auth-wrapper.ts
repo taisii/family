@@ -1,8 +1,8 @@
 import {
+  type AuthenticatedUser,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
-  type AuthenticatedUser,
 } from "@/service/user";
 
 export type ActionResult<T> =
@@ -10,7 +10,7 @@ export type ActionResult<T> =
   | { success: false; error: string };
 
 export async function withAuthAction<T>(
-  fn: (user: AuthenticatedUser) => Promise<T>
+  fn: (user: AuthenticatedUser) => Promise<T>,
 ): Promise<ActionResult<T>> {
   try {
     const user = await getCurrentAuthenticatedUser();
@@ -28,7 +28,7 @@ export async function withAuthAction<T>(
     }
     if (error instanceof Error) {
       console.error(error);
-      return { success: false, error: "処理中にエラーが発生しました。" };
+      return { success: false, error: error.message };
     }
     return { success: false, error: "処理中にエラーが発生しました。" };
   }

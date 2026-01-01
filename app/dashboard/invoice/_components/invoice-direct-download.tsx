@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Download, Loader2 } from "lucide-react";
-import { InvoiceWithDetails } from "../types";
 import { PDFDownloadLink } from "@react-pdf/renderer";
 import dayjs from "dayjs";
+import { Download, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { InvoicePDFDocument } from "../../../../components/pdf/invoice-pdf-document";
+import type { InvoiceWithDetails } from "../types";
 
 interface InvoiceDirectDownloadProps {
   invoice: InvoiceWithDetails;
@@ -84,7 +84,7 @@ function InvoiceDirectDownloadButton({
 // エクスポートされるラッパーコンポーネント
 // ハイドレーション前の状態でもエラーにならないようにプレースホルダーを表示
 export default function InvoiceDirectDownload(
-  props: InvoiceDirectDownloadProps
+  props: InvoiceDirectDownloadProps,
 ) {
   const [isMounted, setIsMounted] = useState(false);
 

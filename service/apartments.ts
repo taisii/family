@@ -1,5 +1,5 @@
-import prisma from "@/lib/prisma";
 import type { Apartment } from "@prisma/client";
+import prisma from "@/lib/prisma";
 
 /**
  * Fetches apartments associated with a given user ID.
@@ -10,7 +10,9 @@ import type { Apartment } from "@prisma/client";
  * @returns A promise that resolves to an array of Apartment objects.
  * @throws Will throw an error if database operations fail.
  */
-export async function getApartmentsByUserId(userId: number): Promise<Apartment[]> {
+export async function getApartmentsByUserId(
+  userId: number,
+): Promise<Apartment[]> {
   if (!userId) {
     console.warn("getApartmentsByUserId called with no userId");
     return []; // Or throw an error, depending on desired behavior

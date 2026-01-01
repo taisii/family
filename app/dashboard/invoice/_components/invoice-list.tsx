@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { InvoiceWithDetails } from "../types";
+import { useEffect, useState } from "react";
 import { Pagination } from "@/app/components/ui/pagination";
 import { useMediaQuery } from "@/app/hooks/use-media-query";
+import { EmptyState } from "@/components/common";
+import type { InvoiceWithDetails } from "../types";
 import { InvoiceCard } from "./invoice-card";
 import { InvoiceTable } from "./invoice-table";
-import { EmptyState } from "@/components/common";
 
 interface InvoiceListProps {
   invoices: InvoiceWithDetails[];

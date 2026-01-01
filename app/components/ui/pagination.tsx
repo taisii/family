@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface PaginationProps {
   currentPage: number;
@@ -25,7 +25,7 @@ export function Pagination({
     // 現在のページの周囲のページを表示
     const leftBound = Math.max(
       1,
-      currentPage - Math.floor(maxVisiblePages / 2)
+      currentPage - Math.floor(maxVisiblePages / 2),
     );
     const rightBound = Math.min(totalPages, leftBound + maxVisiblePages - 1);
 
@@ -34,7 +34,7 @@ export function Pagination({
 
     const pages = Array.from(
       { length: rightBound - adjustedLeftBound + 1 },
-      (_, i) => adjustedLeftBound + i
+      (_, i) => adjustedLeftBound + i,
     );
 
     // 省略記号の表示条件
@@ -73,19 +73,20 @@ export function Pagination({
       </Button>
 
       <div className="flex items-center space-x-2">
-        {getPageNumbers().map((page, i) => {
-          // 省略記号
+        {getPageNumbers().map((page) => {
+          // 省略記号（左側）
           if (page === -1) {
             return (
-              <div key={`ellipsis-left-${i}`} className="px-2">
+              <div key="ellipsis-left" className="px-2">
                 <MoreHorizontal className="h-4 w-4" />
               </div>
             );
           }
 
+          // 省略記号（右側）
           if (page === -2) {
             return (
-              <div key={`ellipsis-right-${i}`} className="px-2">
+              <div key="ellipsis-right" className="px-2">
                 <MoreHorizontal className="h-4 w-4" />
               </div>
             );

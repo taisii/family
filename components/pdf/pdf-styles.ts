@@ -1,4 +1,4 @@
-import { StyleSheet, Font } from "@react-pdf/renderer";
+import { Font, StyleSheet } from "@react-pdf/renderer";
 import dayjs from "dayjs";
 
 // フォント登録 - クライアントサイドでのみ実行

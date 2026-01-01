@@ -1,5 +1,6 @@
 import useSWR from "swr";
-import { fetchInvoices, fetchClients, fetchApartments } from "@/lib/fetchers"; // 作成したフェッチャーをインポート
+import { fetchApartments, fetchClients, fetchInvoices } from "@/lib/fetchers"; // 作成したフェッチャーをインポート
+
 // Apartment, Client, InvoiceWithDetails の型はフェッチャーの返り値やSWRの型引数で解決されるため、直接のインポートは不要
 
 // APIエンドポイントのキー (このフックで取得するデータのまとまりを表す)
@@ -22,7 +23,7 @@ const fetchInvoicePageData = async () => {
 export function useInvoiceData() {
   const { data, error, isLoading, mutate } = useSWR(
     INVOICE_PAGE_DATA_KEY, // SWRキー
-    fetchInvoicePageData // フェッチャー関数
+    fetchInvoicePageData, // フェッチャー関数
   );
 
   return {

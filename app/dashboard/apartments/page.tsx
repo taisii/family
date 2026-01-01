@@ -1,13 +1,13 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
-import { Client } from "@prisma/client";
-import { ApartmentList } from "./_components/apartment-list";
-import { AddApartmentButton } from "./_components/add-apartment-button";
-import { useApartmentData } from "./_hooks/useApartmentData";
-import { ErrorState, LoadingState } from "@/components/common";
-import { useUserRole } from "@/app/hooks/useUserRole";
+import type { Client } from "@prisma/client";
 import { useRouter } from "next/navigation";
+import { Suspense, useEffect } from "react";
+import { useUserRole } from "@/app/hooks/useUserRole";
+import { ErrorState, LoadingState } from "@/components/common";
+import { AddApartmentButton } from "./_components/add-apartment-button";
+import { ApartmentList } from "./_components/apartment-list";
+import { useApartmentData } from "./_hooks/useApartmentData";
 
 /**
  * ヘッダーコンポーネント

@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import type { Apartment, CleaningRecord, Client } from "@prisma/client";
 import dayjs from "dayjs";
-import { Apartment, Client, CleaningRecord } from "@prisma/client";
+import { Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -11,9 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Pencil, Trash2 } from "lucide-react";
-import { CleaningForm, CleaningRecordWithDetails } from "./cleaning-form";
+import { CleaningForm, type CleaningRecordWithDetails } from "./cleaning-form";
 import { DeleteCleaningDialog } from "./delete-cleaning-dialog";
 
 type CleaningListProps = {
@@ -33,7 +33,7 @@ export function CleaningList({
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [recordToDelete, setRecordToDelete] = useState<CleaningRecord | null>(
-    null
+    null,
   );
 
   const handleEditClick = (record: CleaningRecordWithDetails) => {

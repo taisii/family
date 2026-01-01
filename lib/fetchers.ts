@@ -1,12 +1,12 @@
-import type { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
 import type {
-  Client,
   Apartment,
-  CleaningRecord,
   BillingInfo,
+  CleaningRecord,
+  Client,
   StandardItem,
 } from "@prisma/client";
 import type { CleaningRecordWithApartment } from "@/app/dashboard/invoice/_components/cleaning-records-table";
+import type { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
 
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -37,6 +37,6 @@ export const fetchStandardItems = (url: string): Promise<StandardItem[]> =>
   fetchJson<StandardItem[]>(url);
 
 export const fetchUnbilledCleaningRecords = (
-  url: string
+  url: string,
 ): Promise<CleaningRecordWithApartment[]> =>
   fetchJson<CleaningRecordWithApartment[]>(url);

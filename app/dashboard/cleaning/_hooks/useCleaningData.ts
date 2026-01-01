@@ -1,10 +1,10 @@
+import dayjs from "dayjs";
 import useSWR from "swr";
 import {
-  fetchCleaningRecords,
   fetchApartments,
+  fetchCleaningRecords,
   fetchClients,
 } from "@/lib/fetchers";
-import dayjs from "dayjs";
 
 // APIエンドポイントのキー
 const CLEANING_PAGE_DATA_KEY = "/api/cleaning-page-data"; // このキーは任意だが、データの内容を表すもの
@@ -29,7 +29,7 @@ const fetchCleaningPageData = async () => {
 export function useCleaningData() {
   const { data, error, isLoading, mutate } = useSWR(
     CLEANING_PAGE_DATA_KEY, // SWRキー
-    fetchCleaningPageData // フェッチャー関数
+    fetchCleaningPageData, // フェッチャー関数
     // SWRオプション (例: { refreshInterval: 60000 } )
   );
 

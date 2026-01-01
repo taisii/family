@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import {
+  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
-  DatabaseError,
 } from "@/service/user"; // 修正したserviceからインポート
 
 export async function GET() {
@@ -21,19 +21,19 @@ export async function GET() {
     if (error instanceof SessionNotFoundError) {
       return NextResponse.json(
         { error: "Unauthorized: Session not found" },
-        { status: 401 }
+        { status: 401 },
       );
     }
     if (error instanceof UserNotFoundError) {
       return NextResponse.json(
         { error: "User not found in database" },
-        { status: 404 }
+        { status: 404 },
       );
     }
     if (error instanceof DatabaseError) {
       return NextResponse.json(
         { error: `Database error: ${error.message}` },
-        { status: 500 }
+        { status: 500 },
       );
     }
     // service/user.ts の getCurrentAuthenticatedUser 内で発生する可能性のある汎用エラー
@@ -43,12 +43,12 @@ export async function GET() {
     ) {
       return NextResponse.json(
         { error: "Incomplete user data from database" },
-        { status: 500 }
+        { status: 500 },
       );
     }
     return NextResponse.json(
       { error: "Internal server error while fetching user data" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

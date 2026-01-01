@@ -1,6 +1,6 @@
 import { Text, View } from "@react-pdf/renderer";
+import type { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
 import { styles } from "../pdf-styles";
-import { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
 
 // フォールバック値（billingInfoがない場合）
 const fallbackBillingInfo = {

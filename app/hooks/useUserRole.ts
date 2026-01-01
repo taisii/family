@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
+import { useEffect, useState } from "react";
 
 type UserRole = "ADMIN" | "USER" | null;
 
@@ -10,7 +10,7 @@ type UserRole = "ADMIN" | "USER" | null;
  * このフックはクライアントコンポーネントで使用します
  */
 export function useUserRole() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const [role, setRole] = useState<UserRole>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +50,7 @@ export function useUserRole() {
     };
 
     fetchUserRole();
-  }, [session, status]);
+  }, [status]);
 
   const isAdmin = role === "ADMIN";
 

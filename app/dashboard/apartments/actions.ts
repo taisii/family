@@ -1,10 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
-import { redirect } from "next/navigation";
-import { withAuthAction, type ActionResult } from "@/lib/auth-wrapper";
 import type { Apartment, Client } from "@prisma/client";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { type ActionResult, withAuthAction } from "@/lib/auth-wrapper";
+import { prisma } from "@/lib/prisma";
 
 type CreateApartmentParams = {
   name: string;
@@ -68,7 +68,7 @@ export async function updateApartment(params: UpdateApartmentParams) {
 
 export async function deleteApartment(
   id: number,
-  shouldRedirect: boolean = false
+  shouldRedirect: boolean = false,
 ) {
   const result = await withAuthAction(async () => {
     await prisma.apartment.delete({

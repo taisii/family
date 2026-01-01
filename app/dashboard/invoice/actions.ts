@@ -1,13 +1,13 @@
 "use server";
 
-import prisma from "@/lib/prisma";
-import { InvoiceWithDetails } from "./types";
-import { CleaningRecord, BillingInfo, StandardItem } from "@prisma/client";
-import { withAuthAction, type ActionResult } from "@/lib/auth-wrapper";
+import type { BillingInfo, CleaningRecord, StandardItem } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { type ActionResult, withAuthAction } from "@/lib/auth-wrapper";
+import prisma from "@/lib/prisma";
+import type { InvoiceWithDetails } from "./types";
 
 export async function getInvoiceById(
-  id: number
+  id: number,
 ): Promise<ActionResult<InvoiceWithDetails | null>> {
   return withAuthAction(async (user) => {
     const invoice = await prisma.invoice.findFirst({
@@ -37,13 +37,13 @@ export async function getInvoiceById(
 
 export async function getUnbilledCleaningRecords(
   clientId: number,
-  billingMonth: string
+  billingMonth: string,
 ): Promise<ActionResult<CleaningRecord[]>> {
-  return withAuthAction(async () => {
+  return withAuthAction(async (user) => {
     const yearStr = billingMonth.substring(0, 4);
     const monthStr = billingMonth.substring(4, 6);
-    const year = parseInt(yearStr);
-    const month = parseInt(monthStr) - 1;
+    const year = parseInt(yearStr, 10);
+    const month = parseInt(monthStr, 10) - 1;
 
     const startDate = new Date(year, month, 1);
     const endDate = new Date(year, month + 1, 0);
@@ -51,6 +51,7 @@ export async function getUnbilledCleaningRecords(
     const records = await prisma.cleaningRecord.findMany({
       where: {
         clientId,
+        userId: user.id,
         cleaningDate: {
           gte: startDate,
           lte: endDate,
@@ -89,7 +90,7 @@ interface CreateInvoiceData {
 }
 
 export async function createInvoice(
-  data: CreateInvoiceData
+  data: CreateInvoiceData,
 ): Promise<ActionResult<InvoiceWithDetails>> {
   return withAuthAction(async (user) => {
     const result = await prisma.$transaction(
@@ -148,7 +149,7 @@ export async function createInvoice(
       },
       {
         timeout: 30000,
-      }
+      },
     );
 
     const invoiceWithDetails = await prisma.invoice.findUnique({
@@ -223,7 +224,7 @@ interface UpdateInvoiceData {
 }
 
 export async function updateInvoice(
-  data: UpdateInvoiceData
+  data: UpdateInvoiceData,
 ): Promise<ActionResult<InvoiceWithDetails | null>> {
   return withAuthAction(async (user) => {
     const existingInvoice = await prisma.invoice.findFirst({
@@ -300,7 +301,7 @@ export async function updateInvoice(
       },
       {
         timeout: 30000,
-      }
+      },
     );
 
     const invoiceWithDetails = await prisma.invoice.findUnique({

@@ -1,10 +1,10 @@
-import {
-  Client,
-  Invoice,
-  type InvoiceItem,
-  CleaningRecord,
+import type {
   Apartment,
   BillingInfo,
+  CleaningRecord,
+  Client,
+  Invoice,
+  InvoiceItem,
 } from "@prisma/client";
 
 export type { InvoiceItem };

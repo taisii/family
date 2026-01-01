@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/prisma";
+import type { Prisma, User } from "@prisma/client";
 import { auth } from "@/auth";
-import type { User, Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 // --- エラークラスの定義  ---
 export class SessionNotFoundError extends Error {
@@ -18,7 +18,10 @@ export class UserNotFoundError extends Error {
 }
 
 export class DatabaseError extends Error {
-  constructor(message = "DATABASE_ERROR", public originalError?: unknown) {
+  constructor(
+    message = "DATABASE_ERROR",
+    public originalError?: unknown,
+  ) {
     super(message);
     this.name = "DatabaseError";
   }
@@ -49,7 +52,7 @@ export async function getAuthenticatedSessionStrict() {
   if (!session?.user?.email) {
     console.error("Unauthorized: User session not found or email is missing.");
     throw new SessionNotFoundError(
-      "User session not found or email is missing."
+      "User session not found or email is missing.",
     );
   }
   return session;
@@ -64,7 +67,7 @@ export async function getAuthenticatedSessionStrict() {
  */
 export async function findUserByGoogleId(
   googleId: string,
-  selectFields?: Prisma.UserSelect
+  selectFields?: Prisma.UserSelect,
 ): Promise<Partial<User> | null> {
   if (!googleId) {
     console.warn("findUserByGoogleId called with no googleId");
@@ -80,7 +83,7 @@ export async function findUserByGoogleId(
     console.error(`Error finding user by googleId ${googleId}:`, error);
     throw new DatabaseError(
       `DATABASE_ERROR_FIND_USER_BY_GOOGLE_ID: ${googleId}`,
-      error
+      error,
     );
   }
 }
@@ -95,12 +98,15 @@ export async function findUserByGoogleId(
  * @throws DatabaseError データベースエラー時
  */
 export async function getCurrentAuthenticatedUser(
-  selectDbFields?: Prisma.UserSelect
+  selectDbFields?: Prisma.UserSelect,
 ): Promise<AuthenticatedUser> {
   const session = await getAuthenticatedSessionStrict(); // 内部でエラーをスロー
 
   // session.user.email は googleId として扱う
-  const googleId = session.user.email!;
+  const googleId = session.user.email;
+  if (!googleId) {
+    throw new SessionNotFoundError("Session does not contain user email");
+  }
 
   // selectDbFields と defaultUserSelectFields をマージする
   const finalSelectFields = {
@@ -108,14 +114,11 @@ export async function getCurrentAuthenticatedUser(
     ...(selectDbFields || {}), // 呼び出し側からの指定があればマージ (id:true などで上書きも可能)
   };
 
-  const dbUser = await findUserByGoogleId(
-    googleId,
-    finalSelectFields
-  );
+  const dbUser = await findUserByGoogleId(googleId, finalSelectFields);
 
   if (!dbUser) {
     console.error(
-      `User with googleId ${googleId} not found in database though session exists.`
+      `User with googleId ${googleId} not found in database though session exists.`,
     );
     throw new UserNotFoundError(`User with googleId ${googleId} not found`);
   }
@@ -129,11 +132,11 @@ export async function getCurrentAuthenticatedUser(
   ) {
     console.error(
       "Essential user data from database is missing (id, role, or googleId):",
-      dbUser
+      dbUser,
     );
     // このエラーは、selectDbFieldsの指定が不適切だった場合にも起こりうる
     throw new Error(
-      "Incomplete user data from database for authenticated user. Ensure id, role, and googleId are selected."
+      "Incomplete user data from database for authenticated user. Ensure id, role, and googleId are selected.",
     );
   }
 
@@ -170,7 +173,7 @@ export async function getCurrentAuthenticatedUser(
 
 export async function findUserById(
   id: number,
-  selectFields?: Prisma.UserSelect
+  selectFields?: Prisma.UserSelect,
 ): Promise<Partial<User> | null> {
   try {
     const user = await prisma.user.findUnique({

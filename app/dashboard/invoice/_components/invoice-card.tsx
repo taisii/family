@@ -1,9 +1,9 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { InvoiceWithDetails } from "../types";
-import { formatCurrency, formatBillingMonth } from "../utils/formatters";
 import { Download } from "lucide-react";
 import dynamic from "next/dynamic";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import type { InvoiceWithDetails } from "../types";
+import { formatBillingMonth, formatCurrency } from "../utils/formatters";
 
 // PDF ダウンロードコンポーネントを動的インポート
 const InvoiceDirectDownload = dynamic(
@@ -15,7 +15,7 @@ const InvoiceDirectDownload = dynamic(
         <Download className="h-4 w-4" />
       </Button>
     ),
-  }
+  },
 );
 
 interface InvoiceCardProps {

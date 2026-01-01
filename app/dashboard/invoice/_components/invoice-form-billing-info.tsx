@@ -1,5 +1,5 @@
-import { BillingInfo } from "@prisma/client";
-import { UseFormReturn, FieldPath } from "react-hook-form";
+import type { BillingInfo } from "@prisma/client";
+import type { FieldPath, UseFormReturn } from "react-hook-form";
 import {
   FormControl,
   FormField,
@@ -17,7 +17,7 @@ import {
 
 // billingInfoIdフィールドを持つ任意の型を受け入れるようにジェネリック型を定義
 interface InvoiceFormBillingInfoProps<
-  TFormValues extends { billingInfoId?: string }
+  TFormValues extends { billingInfoId?: string },
 > {
   form: UseFormReturn<TFormValues>;
   billingInfos: BillingInfo[];
@@ -27,7 +27,7 @@ interface InvoiceFormBillingInfoProps<
  * 請求元情報選択コンポーネント
  */
 export function InvoiceFormBillingInfo<
-  TFormValues extends { billingInfoId?: string }
+  TFormValues extends { billingInfoId?: string },
 >({ form, billingInfos }: InvoiceFormBillingInfoProps<TFormValues>) {
   return (
     <div className="space-y-4">

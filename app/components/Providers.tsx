@@ -1,8 +1,8 @@
 "use client";
 
 import { SessionProvider } from "next-auth/react";
-import { Toaster } from "@/components/ui/sonner";
 import { SWRConfig } from "swr";
+import { Toaster } from "@/components/ui/sonner";
 
 const fetcher = async (url: string) => {
   const res = await fetch(url);

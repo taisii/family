@@ -1,6 +1,6 @@
-import { Client } from "@prisma/client";
+import type { Client } from "@prisma/client";
 import dayjs from "dayjs";
-import { UseFormReturn, FieldPath } from "react-hook-form";
+import type { FieldPath, UseFormReturn } from "react-hook-form";
 import {
   FormControl,
   FormField,
@@ -8,6 +8,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -15,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 // 必要なプロパティを持つ型を定義
@@ -27,7 +27,7 @@ interface BasicInvoiceFormFields {
 }
 
 interface InvoiceFormBasicInfoProps<
-  TFormValues extends BasicInvoiceFormFields
+  TFormValues extends BasicInvoiceFormFields,
 > {
   form: UseFormReturn<TFormValues>;
   clients: Client[];
@@ -40,7 +40,7 @@ interface InvoiceFormBasicInfoProps<
  * クライアント、請求月、発行日、備考の入力フィールドを提供
  */
 export function InvoiceFormBasicInfo<
-  TFormValues extends BasicInvoiceFormFields
+  TFormValues extends BasicInvoiceFormFields,
 >({
   form,
   clients,
@@ -108,7 +108,7 @@ export function InvoiceFormBasicInfo<
                     .subtract(i, "month")
                     .format("YYYY年MM月");
                   return (
-                    <SelectItem key={i} value={monthValue}>
+                    <SelectItem key={monthValue} value={monthValue}>
                       {monthDisplay}
                     </SelectItem>
                   );

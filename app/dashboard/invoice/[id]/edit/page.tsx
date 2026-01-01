@@ -1,10 +1,10 @@
-import { redirect, notFound } from "next/navigation";
-import { auth } from "@/auth";
-import { getInvoiceById } from "../../actions";
-import { getAllClients } from "@/app/dashboard/clients/actions";
-import InvoiceEditForm from "../../_components/invoice-edit-form";
 import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getAllClients } from "@/app/dashboard/clients/actions";
+import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
+import InvoiceEditForm from "../../_components/invoice-edit-form";
+import { getInvoiceById } from "../../actions";
 
 export default async function EditInvoicePage({
   params,
@@ -19,9 +19,9 @@ export default async function EditInvoicePage({
   }
 
   // 請求書IDの取得
-  const invoiceId = parseInt((await params).id);
+  const invoiceId = parseInt((await params).id, 10);
 
-  if (isNaN(invoiceId)) {
+  if (Number.isNaN(invoiceId)) {
     notFound();
   }
 

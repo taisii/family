@@ -20,7 +20,7 @@ export async function GET() {
         message: "Failed to seed database",
         error: String(error),
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

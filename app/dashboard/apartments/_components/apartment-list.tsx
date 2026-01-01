@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { Apartment, Client } from "@prisma/client";
+import type { Apartment, Client } from "@prisma/client";
+import { Building, Pencil, Trash2 } from "lucide-react";
+import { useCallback, useState } from "react";
+import { useUserRole } from "@/app/hooks/useUserRole";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -10,11 +13,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Pencil, Trash2, Building } from "lucide-react";
 import { ApartmentForm } from "./apartment-form";
 import { DeleteApartmentDialog } from "./delete-apartment-dialog";
-import { useUserRole } from "@/app/hooks/useUserRole";
 
 type ApartmentWithClient = Apartment & { client: Client };
 
@@ -45,7 +45,7 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
     useState<ApartmentWithClient | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [apartmentToDelete, setApartmentToDelete] = useState<Apartment | null>(
-    null
+    null,
   );
 
   const handleEditClick = (apartment: ApartmentWithClient) => {

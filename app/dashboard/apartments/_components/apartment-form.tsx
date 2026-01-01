@@ -1,17 +1,20 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { Apartment, Client } from "@prisma/client";
+import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 import { z } from "zod";
-import { Apartment, Client } from "@prisma/client";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -28,11 +31,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createApartment, updateApartment } from "../actions";
-import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useApartmentData } from "../_hooks/useApartmentData";
+import { createApartment, updateApartment } from "../actions";
 
 type ApartmentFormProps = {
   isOpen: boolean;
@@ -98,12 +98,12 @@ export function ApartmentForm({
           ? await updateApartment({
               id: apartment.id,
               name: values.name,
-              clientId: parseInt(values.clientId),
+              clientId: parseInt(values.clientId, 10),
               unitPrice: values.unitPrice,
             })
           : await createApartment({
               name: values.name,
-              clientId: parseInt(values.clientId),
+              clientId: parseInt(values.clientId, 10),
               unitPrice: values.unitPrice,
             });
 
@@ -113,7 +113,7 @@ export function ApartmentForm({
       }
 
       toast.success(
-        isEditing ? "アパートを更新しました" : "アパートを追加しました"
+        isEditing ? "アパートを更新しました" : "アパートを追加しました",
       );
 
       // データをリフレッシュして最新の状態にする

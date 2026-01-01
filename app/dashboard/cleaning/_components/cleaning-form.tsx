@@ -1,18 +1,21 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { Apartment, CleaningRecord, Client } from "@prisma/client";
+import dayjs from "dayjs";
+import { Dices } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 import { z } from "zod";
-import dayjs from "dayjs";
-import { Apartment, Client, CleaningRecord } from "@prisma/client";
+import { OperationOverlay } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -29,11 +32,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createCleaningRecord, updateCleaningRecord } from "../actions";
-import { toast } from "sonner";
-import { Dices } from "lucide-react";
 import { useCleaningData } from "../_hooks/useCleaningData";
-import { OperationOverlay } from "@/components/common";
+import { createCleaningRecord, updateCleaningRecord } from "../actions";
 
 export type CleaningRecordWithDetails = CleaningRecord & {
   apartment?: Apartment | null;
@@ -82,7 +82,7 @@ export function CleaningForm({
 
   const handleApartmentChange = (apartmentId: string) => {
     const selectedApartment = apartments.find(
-      (apt) => apt.id.toString() === apartmentId
+      (apt) => apt.id.toString() === apartmentId,
     );
     if (selectedApartment) {
       form.setValue("clientId", selectedApartment.clientId.toString());
@@ -96,7 +96,7 @@ export function CleaningForm({
   const handleRandomSelectGrandMaster = () => {
     // 1. "グランドマスター"クライアントを特定
     const grandMasterClient = clients.find(
-      (client) => client.name === "グランドマスター"
+      (client) => client.name === "グランドマスター",
     );
     if (!grandMasterClient) {
       toast.info("「グランドマスター」というクライアントが見つかりません。");
@@ -105,17 +105,17 @@ export function CleaningForm({
 
     // 2. グランドマスターの物件をリストアップ
     const grandMasterApartments = apartments.filter(
-      (apt) => apt.clientId === grandMasterClient.id
+      (apt) => apt.clientId === grandMasterClient.id,
     );
 
     // 3. 今月訪問済みのアパートIDのセットを作成
     const visitedApartmentIds = new Set(
-      currentMonthCleaningRecords.map((rec) => rec.apartmentId)
+      currentMonthCleaningRecords.map((rec) => rec.apartmentId),
     );
 
     // 4. 未訪問の物件候補を絞り込み
     const availableApartments = grandMasterApartments.filter(
-      (apt) => !visitedApartmentIds.has(apt.id)
+      (apt) => !visitedApartmentIds.has(apt.id),
     );
 
     if (availableApartments.length === 0) {
@@ -155,15 +155,15 @@ export function CleaningForm({
     setIsSubmitting(true);
     try {
       const selectedApartment = apartments.find(
-        (apt) => apt.id.toString() === values.apartmentId
+        (apt) => apt.id.toString() === values.apartmentId,
       );
 
       const finalAmount = values.amount ?? selectedApartment?.unitPrice ?? 0;
 
       const formData = {
         cleaningDate: new Date(values.date),
-        apartmentId: parseInt(values.apartmentId),
-        clientId: parseInt(values.clientId),
+        apartmentId: parseInt(values.apartmentId, 10),
+        clientId: parseInt(values.clientId, 10),
         amount: finalAmount,
       };
 
@@ -317,7 +317,7 @@ export function CleaningForm({
                       onChange={(e) => {
                         const value = e.target.value;
                         field.onChange(
-                          value === "" ? undefined : Number(value)
+                          value === "" ? undefined : Number(value),
                         );
                       }}
                       disabled={isSubmitting}
@@ -342,8 +342,8 @@ export function CleaningForm({
                     ? "更新中..."
                     : "追加中..."
                   : isEditing
-                  ? "更新"
-                  : "追加"}
+                    ? "更新"
+                    : "追加"}
               </Button>
             </div>
           </form>

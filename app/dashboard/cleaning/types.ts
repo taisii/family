@@ -1,4 +1,4 @@
-import { Client, Apartment, CleaningRecord } from "@prisma/client";
+import type { Apartment, CleaningRecord, Client } from "@prisma/client";
 
 /**
  * 関連オブジェクトを持つ清掃記録の型定義

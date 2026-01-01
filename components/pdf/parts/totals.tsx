@@ -1,6 +1,6 @@
 import { Text, View } from "@react-pdf/renderer";
-import { styles, formatPDFCurrency } from "../pdf-styles";
-import { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
+import type { InvoiceWithDetails } from "@/app/dashboard/invoice/types";
+import { formatPDFCurrency, styles } from "../pdf-styles";
 
 interface TotalsProps {
   invoice: InvoiceWithDetails;
@@ -23,17 +23,13 @@ export const Totals = ({ invoice }: TotalsProps) => {
       {/* 消費税 */}
       <View style={styles.taxRow}>
         <Text style={styles.subtotalLabel}>消費税(10%):</Text>
-        <Text style={styles.subtotalValue}>
-          {formatPDFCurrency(taxAmount)}
-        </Text>
+        <Text style={styles.subtotalValue}>{formatPDFCurrency(taxAmount)}</Text>
       </View>
 
       {/* 合計 */}
       <View style={styles.totalRow}>
         <Text style={styles.totalLabel}>合計金額:</Text>
-        <Text style={styles.totalValue}>
-          {formatPDFCurrency(totalWithTax)}
-        </Text>
+        <Text style={styles.totalValue}>{formatPDFCurrency(totalWithTax)}</Text>
       </View>
     </View>
   );

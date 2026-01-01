@@ -1,12 +1,12 @@
+import type { StandardItem } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 import {
+  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
-  DatabaseError,
 } from "@/service/user";
-import { prisma } from "@/lib/prisma";
-import type { StandardItem } from "@prisma/client";
 
 export async function GET() {
   try {
@@ -31,7 +31,10 @@ export async function GET() {
       statusCode = 404;
     } else if (error instanceof DatabaseError) {
       errorMessage = `標準項目の取得中にデータベースエラーが発生しました: ${error.message}`;
-    } else if (error instanceof Error && error.message.startsWith("Incomplete user data")) {
+    } else if (
+      error instanceof Error &&
+      error.message.startsWith("Incomplete user data")
+    ) {
       errorMessage = "不完全なユーザーデータ";
     }
     return NextResponse.json({ error: errorMessage }, { status: statusCode });
@@ -43,9 +46,9 @@ export async function OPTIONS() {
   return new NextResponse(null, {
     status: 204,
     headers: {
-      'Access-Control-Allow-Origin': '*', // Restrict to specific origins if needed
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      "Access-Control-Allow-Origin": "*", // Restrict to specific origins if needed
+      "Access-Control-Allow-Methods": "GET, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
     },
   });
 }

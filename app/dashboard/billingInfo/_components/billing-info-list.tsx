@@ -1,7 +1,11 @@
 "use client";
 
+import type { BillingInfo } from "@prisma/client";
+import { Edit, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { BillingInfo } from "@prisma/client";
+import { EmptyState } from "@/components/common";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -10,12 +14,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Edit, Trash2, Star } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { BillingInfoForm } from "./billing-info-form";
 import { DeleteBillingInfoDialog } from "./delete-billing-info-dialog";
-import { EmptyState } from "@/components/common";
 
 type BillingInfoListProps = {
   billingInfos: BillingInfo[];

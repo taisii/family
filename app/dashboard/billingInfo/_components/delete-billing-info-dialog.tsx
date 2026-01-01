@@ -1,7 +1,9 @@
 "use client";
 
+import type { BillingInfo } from "@prisma/client";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
-import { BillingInfo } from "@prisma/client";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,10 +13,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { deleteBillingInfo } from "../actions";
-import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 import { useBillingInfoData } from "../_hooks/useBillingInfoData";
+import { deleteBillingInfo } from "../actions";
 
 type DeleteBillingInfoDialogProps = {
   isOpen: boolean;
@@ -54,7 +54,7 @@ export function DeleteBillingInfoDialog({
       toast.error(
         error instanceof Error
           ? error.message
-          : "請求元情報の削除に失敗しました"
+          : "請求元情報の削除に失敗しました",
       );
     } finally {
       setIsDeleting(false);
@@ -62,7 +62,10 @@ export function DeleteBillingInfoDialog({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && !isDeleting && onClose()}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => !open && !isDeleting && onClose()}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>請求元情報の削除</DialogTitle>

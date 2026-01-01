@@ -1,5 +1,5 @@
-import prisma from "@/lib/prisma";
 import type { Client } from "@prisma/client";
+import prisma from "@/lib/prisma";
 
 /**
  * Fetches clients associated with a given user ID.

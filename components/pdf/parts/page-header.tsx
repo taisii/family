@@ -1,19 +1,20 @@
 import { Text, View } from "@react-pdf/renderer";
-import { styles, formatPDFDate } from "../pdf-styles";
+import { formatPDFDate, styles } from "../pdf-styles";
 
 interface PageHeaderProps {
   issueDate: Date;
   showTitle?: boolean;
 }
 
-export const PageHeader = ({ issueDate, showTitle = true }: PageHeaderProps) => {
+export const PageHeader = ({
+  issueDate,
+  showTitle = true,
+}: PageHeaderProps) => {
   if (showTitle) {
     return (
       <View style={styles.header}>
         <Text style={styles.title}>請求書</Text>
-        <Text style={styles.issueDate}>
-          発行日: {formatPDFDate(issueDate)}
-        </Text>
+        <Text style={styles.issueDate}>発行日: {formatPDFDate(issueDate)}</Text>
       </View>
     );
   }

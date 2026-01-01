@@ -1,9 +1,9 @@
 "use server";
-import { prisma } from "@/lib/prisma";
+import type { BillingInfo } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { withAuthAction, type ActionResult } from "@/lib/auth-wrapper";
-import type { BillingInfo } from "@prisma/client";
+import { type ActionResult, withAuthAction } from "@/lib/auth-wrapper";
+import { prisma } from "@/lib/prisma";
 
 const BillingInfoSchema = z.object({
   name: z.string().min(1, "請求先名を入力してください。"),
@@ -116,7 +116,7 @@ export async function deleteBillingInfo(id: number) {
 
     if (invoiceCount > 0) {
       throw new Error(
-        "この請求情報は請求書で使用されているため削除できません。"
+        "この請求情報は請求書で使用されているため削除できません。",
       );
     }
 

@@ -1,11 +1,11 @@
-import { NextResponse, NextRequest } from "next/server";
-import { prisma } from "@/lib/prisma";
 import dayjs from "dayjs";
+import { type NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 import {
+  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
-  DatabaseError,
 } from "@/service/user";
 
 // CleaningRecordWithApartment のような型が必要な場合はここで定義するか、
@@ -18,8 +18,8 @@ import {
 // };
 
 export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ clientId: string; billingMonth: string }> }
+  _request: NextRequest,
+  { params }: { params: Promise<{ clientId: string; billingMonth: string }> },
 ) {
   const { clientId: clientIdString, billingMonth: billingMonthString } =
     await params;
@@ -30,18 +30,18 @@ export async function GET(
     // 修正点1: ユーザーIDを取得
     const currentUser = await getCurrentAuthenticatedUser({ id: true });
 
-    const clientId = parseInt(clientIdString);
+    const clientId = parseInt(clientIdString, 10);
     const billingMonth = billingMonthString;
 
-    if (isNaN(clientId) || !/^\d{6}$/.test(billingMonth)) {
+    if (Number.isNaN(clientId) || !/^\d{6}$/.test(billingMonth)) {
       return NextResponse.json(
         { error: "Invalid client ID or billing month format" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const year = parseInt(billingMonth.substring(0, 4));
-    const month = parseInt(billingMonth.substring(4, 6)) - 1; // JavaScriptの月は0-11
+    const year = parseInt(billingMonth.substring(0, 4), 10);
+    const month = parseInt(billingMonth.substring(4, 6), 10) - 1; // JavaScriptの月は0-11
 
     // 月の初日と末日を正確に取得
     const targetDate = dayjs(new Date(year, month, 15));
