@@ -11,7 +11,7 @@ A family business management application for cleaning service invoicing, built w
 ```bash
 bun dev              # Start development server with Turbopack
 bun build            # Build for production (clears .next, generates Prisma, builds)
-bun lint             # Run ESLint
+bun lint             # Run Biome
 
 # Database
 bun prisma:generate  # Generate Prisma client

@@ -1,8 +1,7 @@
 "use server";
-import type { CleaningRecord } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { type ActionResult, withAuthAction } from "@/lib/auth-wrapper";
+import { withAuthAction } from "@/lib/auth-wrapper";
 import { prisma } from "@/lib/prisma";
 
 const CleaningRecordSchema = z.object({
@@ -100,23 +99,5 @@ export async function deleteCleaningRecord(id: number) {
     });
     revalidatePath("/dashboard/cleaning");
     return null;
-  });
-}
-
-export async function getCleaningRecordsForUser(): Promise<
-  ActionResult<CleaningRecord[]>
-> {
-  return withAuthAction(async (user) => {
-    const records = await prisma.cleaningRecord.findMany({
-      where: { userId: user.id },
-      include: {
-        apartment: true,
-        client: true,
-      },
-      orderBy: {
-        cleaningDate: "desc",
-      },
-    });
-    return records;
   });
 }

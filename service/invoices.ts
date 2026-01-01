@@ -6,7 +6,7 @@ import type {
   Invoice,
   InvoiceItem,
 } from "@prisma/client";
-import prisma from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 
 // Define a more precise type for Invoice with all its details
 // This mirrors the includes used in the Prisma query.

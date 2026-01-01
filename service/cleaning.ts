@@ -1,5 +1,5 @@
 import type { Apartment, CleaningRecord, Client } from "@prisma/client";
-import prisma from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 
 // Define a type for the cleaning record with included relations
 export type CleaningRecordWithRelations = CleaningRecord & {

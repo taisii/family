@@ -33,5 +33,3 @@ if (process.env.NODE_ENV !== "production") {
   // 接続を試行
   connectDB();
 }
-
-export default prisma;

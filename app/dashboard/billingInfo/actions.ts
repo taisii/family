@@ -1,8 +1,7 @@
 "use server";
-import type { BillingInfo } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { type ActionResult, withAuthAction } from "@/lib/auth-wrapper";
+import { withAuthAction } from "@/lib/auth-wrapper";
 import { prisma } from "@/lib/prisma";
 
 const BillingInfoSchema = z.object({
@@ -125,17 +124,5 @@ export async function deleteBillingInfo(id: number) {
     });
     revalidatePath("/dashboard/billingInfo");
     return null;
-  });
-}
-
-export async function getBillingInfosForUser(): Promise<
-  ActionResult<BillingInfo[]>
-> {
-  return withAuthAction(async (user) => {
-    const billingInfos = await prisma.billingInfo.findMany({
-      where: { userId: user.id },
-      orderBy: [{ isDefault: "desc" }, { name: "asc" }],
-    });
-    return billingInfos;
   });
 }

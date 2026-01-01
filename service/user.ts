@@ -47,7 +47,7 @@ const defaultUserSelectFields: Prisma.UserSelect = {
  * 現在の認証済みセッションを取得します。
  * セッションが存在しない、またはユーザーメールがない場合は SessionNotFoundError をスローします。
  */
-export async function getAuthenticatedSessionStrict() {
+async function getAuthenticatedSessionStrict() {
   const session = await auth();
   if (!session?.user?.email) {
     console.error("Unauthorized: User session not found or email is missing.");
@@ -169,20 +169,4 @@ export async function getCurrentAuthenticatedUser(
   }
 
   return authenticatedUserData;
-}
-
-export async function findUserById(
-  id: number,
-  selectFields?: Prisma.UserSelect,
-): Promise<Partial<User> | null> {
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id },
-      select: selectFields ?? defaultUserSelectFields,
-    });
-    return user;
-  } catch (error) {
-    console.error(`Error finding user by ID ${id}:`, error);
-    throw new DatabaseError(`DATABASE_ERROR_FIND_USER_BY_ID: ${id}`, error);
-  }
 }

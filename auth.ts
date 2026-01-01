@@ -6,8 +6,6 @@ import { DatabaseError, findUserByGoogleId } from "./service/user";
 export const {
   handlers: { GET, POST },
   auth,
-  signIn,
-  signOut,
 } = NextAuth({
   providers: [
     Google({

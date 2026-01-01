@@ -16,8 +16,6 @@ async function fetchJson<T>(url: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export const globalFetcher = (url: string) => fetchJson(url);
-
 export const fetchInvoices = (url: string): Promise<InvoiceWithDetails[]> =>
   fetchJson<InvoiceWithDetails[]>(url);
 

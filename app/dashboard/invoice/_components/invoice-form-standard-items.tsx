@@ -23,7 +23,7 @@ import {
 import { formatCurrency } from "../utils/formatters";
 
 // 標準項目の選択用インターフェース
-export interface SelectedStandardItem {
+interface SelectedStandardItem {
   id: number;
   description: string;
   unitPrice: number;

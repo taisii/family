@@ -29,7 +29,7 @@ interface SelectedStandardItem {
 }
 
 // フォームのスキーマ定義
-export const invoiceEditFormSchema = z.object({
+const invoiceEditFormSchema = z.object({
   id: z.number(),
   clientId: z.string().min(1, "クライアントを選択してください"),
   billingMonth: z.string().min(1, "請求月を選択してください"),

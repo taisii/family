@@ -1,9 +1,8 @@
 "use server";
 
-import type { BillingInfo, CleaningRecord, StandardItem } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { type ActionResult, withAuthAction } from "@/lib/auth-wrapper";
-import prisma from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import type { InvoiceWithDetails } from "./types";
 
 export async function getInvoiceById(
@@ -32,44 +31,6 @@ export async function getInvoiceById(
     });
 
     return invoice as InvoiceWithDetails | null;
-  });
-}
-
-export async function getUnbilledCleaningRecords(
-  clientId: number,
-  billingMonth: string,
-): Promise<ActionResult<CleaningRecord[]>> {
-  return withAuthAction(async (user) => {
-    const yearStr = billingMonth.substring(0, 4);
-    const monthStr = billingMonth.substring(4, 6);
-    const year = parseInt(yearStr, 10);
-    const month = parseInt(monthStr, 10) - 1;
-
-    const startDate = new Date(year, month, 1);
-    const endDate = new Date(year, month + 1, 0);
-
-    const records = await prisma.cleaningRecord.findMany({
-      where: {
-        clientId,
-        userId: user.id,
-        cleaningDate: {
-          gte: startDate,
-          lte: endDate,
-        },
-        isCancelled: false,
-        invoiceItems: {
-          none: {},
-        },
-      },
-      include: {
-        apartment: true,
-      },
-      orderBy: {
-        cleaningDate: "asc",
-      },
-    });
-
-    return records;
   });
 }
 
@@ -176,34 +137,6 @@ export async function createInvoice(
 
     revalidatePath("/dashboard/invoice");
     return invoiceWithDetails as InvoiceWithDetails;
-  });
-}
-
-export async function getBillingInfos(): Promise<ActionResult<BillingInfo[]>> {
-  return withAuthAction(async (user) => {
-    const billingInfos = await prisma.billingInfo.findMany({
-      where: {
-        userId: user.id,
-      },
-      orderBy: {
-        isDefault: "desc",
-      },
-    });
-    return billingInfos;
-  });
-}
-
-export async function getStandardItems(): Promise<
-  ActionResult<StandardItem[]>
-> {
-  return withAuthAction(async (user) => {
-    const standardItems = await prisma.standardItem.findMany({
-      where: {
-        userId: user.id,
-      },
-      orderBy: [{ isActive: "desc" }, { name: "asc" }],
-    });
-    return standardItems;
   });
 }
 

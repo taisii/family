@@ -1,9 +1,8 @@
 "use server";
 
-import type { Apartment, Client } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { type ActionResult, withAuthAction } from "@/lib/auth-wrapper";
+import { withAuthAction } from "@/lib/auth-wrapper";
 import { prisma } from "@/lib/prisma";
 
 type CreateApartmentParams = {
@@ -83,31 +82,4 @@ export async function deleteApartment(
   }
 
   return result;
-}
-
-export async function fetchApartmentsAction(): Promise<
-  ActionResult<Apartment[]>
-> {
-  return withAuthAction(async () => {
-    const apartments = await prisma.apartment.findMany({
-      include: {
-        client: true,
-      },
-      orderBy: {
-        name: "asc",
-      },
-    });
-    return apartments;
-  });
-}
-
-export async function fetchClientsAction(): Promise<ActionResult<Client[]>> {
-  return withAuthAction(async () => {
-    const clients = await prisma.client.findMany({
-      orderBy: {
-        name: "asc",
-      },
-    });
-    return clients;
-  });
 }
