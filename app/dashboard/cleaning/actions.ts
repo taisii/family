@@ -11,12 +11,12 @@ import {
 import type { CleaningRecord } from "@prisma/client";
 
 const CleaningRecordSchema = z.object({
-  apartmentId: z.number({ required_error: "物件を選択してください。" }),
-  clientId: z.number({ required_error: "クライアントを選択してください。" }),
-  cleaningDate: z.date({ required_error: "清掃日を入力してください。" }),
+  apartmentId: z.number({ error: "物件を選択してください。" }),
+  clientId: z.number({ error: "クライアントを選択してください。" }),
+  cleaningDate: z.date({ error: "清掃日を入力してください。" }),
   amount: z
-    .number({ required_error: "金額を入力してください。" })
-    .min(0, "金額は0以上である必要があります。"), // errorMap を削除
+    .number({ error: "金額を入力してください。" })
+    .min(0, "金額は0以上である必要があります。"),
 });
 
 export type CreateCleaningData = z.infer<typeof CleaningRecordSchema>;
@@ -44,7 +44,7 @@ export async function createCleaningRecord(data: CreateCleaningData) {
     console.error("Error creating cleaning record:", error);
     let errorMessage = "清掃記録の作成中にエラーが発生しました。";
     if (error instanceof z.ZodError) {
-      errorMessage = error.errors.map((e) => e.message).join(", ");
+      errorMessage = error.issues.map((e) => e.message).join(", ");
     } else if (
       error instanceof SessionNotFoundError ||
       error instanceof UserNotFoundError
@@ -93,7 +93,7 @@ export async function updateCleaningRecord(data: UpdateCleaningData) {
     console.error("Error updating cleaning record:", error);
     let errorMessage = "清掃記録の更新中にエラーが発生しました。";
     if (error instanceof z.ZodError) {
-      errorMessage = error.errors.map((e) => e.message).join(", ");
+      errorMessage = error.issues.map((e) => e.message).join(", ");
     } else if (
       error instanceof SessionNotFoundError ||
       error instanceof UserNotFoundError

@@ -53,7 +53,7 @@ const formSchema = z.object({
   date: z.string().min(1, { message: "日付は必須です" }),
   apartmentId: z.string().min(1, { message: "アパートは必須です" }),
   clientId: z.string().min(1, { message: "管理会社は必須です" }),
-  amount: z.coerce.number().optional(),
+  amount: z.coerce.number<number>().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;

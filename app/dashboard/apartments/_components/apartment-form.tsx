@@ -45,7 +45,7 @@ const formSchema = z.object({
   name: z.string().min(1, { message: "名前は必須です" }),
   clientId: z.string().min(1, { message: "クライアントは必須です" }),
   unitPrice: z.coerce
-    .number()
+    .number<number>()
     .min(0, { message: "料金は0以上の数値を入力してください" }),
 });
 

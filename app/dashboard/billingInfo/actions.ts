@@ -52,7 +52,7 @@ export async function createBillingInfo(data: CreateBillingInfoData) {
     console.error("Error creating billing info:", error);
     let errorMessage = "請求情報の作成中にエラーが発生しました。";
     if (error instanceof z.ZodError) {
-      errorMessage = error.errors.map((e) => e.message).join(", ");
+      errorMessage = error.issues.map((e) => e.message).join(", ");
     } else if (
       error instanceof SessionNotFoundError ||
       error instanceof UserNotFoundError
@@ -115,7 +115,7 @@ export async function updateBillingInfo(data: UpdateBillingInfoData) {
     console.error("Error updating billing info:", error);
     let errorMessage = "請求情報の更新中にエラーが発生しました。";
     if (error instanceof z.ZodError) {
-      errorMessage = error.errors.map((e) => e.message).join(", ");
+      errorMessage = error.issues.map((e) => e.message).join(", ");
     } else if (
       error instanceof SessionNotFoundError ||
       error instanceof UserNotFoundError

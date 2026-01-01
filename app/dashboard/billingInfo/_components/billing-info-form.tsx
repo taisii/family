@@ -40,7 +40,7 @@ const billingInfoSchema = z.object({
   accountType: z.string().min(1, "口座種別は必須です"),
   accountNumber: z.string().min(1, "口座番号は必須です"),
   accountHolder: z.string().min(1, "口座名義は必須です"),
-  isDefault: z.boolean().default(false),
+  isDefault: z.boolean(),
 });
 
 type BillingInfoFormValues = z.infer<typeof billingInfoSchema>;

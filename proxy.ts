@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "./auth";
 
-export async function middleware(request: Request) {
+export async function proxy(request: Request) {
   const session = await auth();
 
   // Check if the user is logged in
