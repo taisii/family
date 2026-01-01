@@ -4,20 +4,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A family business management application for cleaning service invoicing, built with Next.js 15 (App Router) and TypeScript. The app manages cleaning records, apartments, clients, invoices, and billing information with Google OAuth authentication.
+A family business management application for cleaning service invoicing, built with Next.js 16 (App Router) and TypeScript. The app manages cleaning records, apartments, clients, invoices, and billing information with Google OAuth authentication.
 
 ## Common Commands
 
 ```bash
 bun dev              # Start development server with Turbopack
 bun build            # Build for production (clears .next, generates Prisma, builds)
-bun lint             # Run Biome
+bun run lint         # Run Biome
 
 # Database
 bun prisma:generate  # Generate Prisma client
 bun prisma:migrate   # Run database migrations (dev)
 bun prisma:studio    # Open Prisma Studio GUI
 bun prisma:seed      # Seed database with bun prisma/seed.ts
+```
+
+## Post-implementation Checks
+
+After implementing changes, run the following commands:
+
+```bash
+bun knip
+bun run lint
+bun run typecheck
 ```
 
 ## Architecture
