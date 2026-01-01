@@ -34,7 +34,11 @@ export function DeleteApartmentDialog({
     setIsDeleting(true);
     try {
       // 削除処理を実行
-      await deleteApartment(apartment.id);
+      const result = await deleteApartment(apartment.id);
+      if (!result.success) {
+        toast.error(result.error || "削除に失敗しました");
+        return;
+      }
 
       // 処理完了後にトースト表示
       toast.success("アパートを削除しました");

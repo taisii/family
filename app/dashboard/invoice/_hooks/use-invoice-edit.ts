@@ -6,7 +6,7 @@ import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import useSWR, { mutate as globalMutate } from "swr";
-import { updateInvoiceAction } from "../actions";
+import { updateInvoice } from "../actions";
 import { CleaningRecordWithApartment } from "../_components/cleaning-records-table";
 import { BillingInfo, StandardItem } from "@prisma/client";
 import { InvoiceWithDetails } from "../types";
@@ -279,7 +279,7 @@ export function useInvoiceEdit(invoice: InvoiceWithDetails) {
           : undefined,
         standardItems: values.standardItems,
       };
-      const result = await updateInvoiceAction(updateData);
+      const result = await updateInvoice(updateData);
       if (result.success) {
         toast.success("請求書を更新しました");
         // 関連するSWRキャッシュを再検証

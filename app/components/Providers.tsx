@@ -3,10 +3,12 @@
 import { SessionProvider } from "next-auth/react";
 import { Toaster } from "@/components/ui/sonner";
 import { SWRConfig } from "swr";
-import axios from "axios"; // グローバルフェッチャーで使用
 
-// グローバルなデフォルトフェッチャー
-const fetcher = (url: string) => axios.get(url).then((res) => res.data);
+const fetcher = async (url: string) => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Fetch failed");
+  return res.json();
+};
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (

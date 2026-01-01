@@ -93,26 +93,28 @@ export function ApartmentForm({
     setIsSubmitting(true);
 
     try {
-      if (isEditing && apartment) {
-        // 非同期処理を実行
-        await updateApartment({
-          id: apartment.id,
-          name: values.name,
-          clientId: parseInt(values.clientId),
-          unitPrice: values.unitPrice,
-        });
+      const result =
+        isEditing && apartment
+          ? await updateApartment({
+              id: apartment.id,
+              name: values.name,
+              clientId: parseInt(values.clientId),
+              unitPrice: values.unitPrice,
+            })
+          : await createApartment({
+              name: values.name,
+              clientId: parseInt(values.clientId),
+              unitPrice: values.unitPrice,
+            });
 
-        toast.success("アパートを更新しました");
-      } else {
-        // 非同期処理を実行
-        await createApartment({
-          name: values.name,
-          clientId: parseInt(values.clientId),
-          unitPrice: values.unitPrice,
-        });
-
-        toast.success("アパートを追加しました");
+      if (!result.success) {
+        toast.error(result.error || "保存に失敗しました");
+        return;
       }
+
+      toast.success(
+        isEditing ? "アパートを更新しました" : "アパートを追加しました"
+      );
 
       // データをリフレッシュして最新の状態にする
       router.refresh();

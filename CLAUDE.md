@@ -37,7 +37,7 @@ bun prisma:seed      # Seed database with bun prisma/seed.ts
 
 **Server Actions**: Dashboard features use Server Actions in `actions.ts` files (e.g., `app/dashboard/invoice/actions.ts`). Actions wrap service functions and handle authentication.
 
-**Data Fetching**: SWR for client-side caching, configured in `app/components/Providers.tsx` with axios. Fetchers in `lib/fetchers.ts`.
+**Data Fetching**: SWR for client-side caching, configured in `app/components/Providers.tsx` with fetch. Fetchers in `lib/fetchers.ts`.
 
 **Authentication Flow**:
 1. `middleware.ts` protects `/dashboard/*` and `/profile/*` routes

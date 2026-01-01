@@ -26,11 +26,17 @@ export default async function EditInvoicePage({
   }
 
   // 請求書データの取得
-  const invoice = await getInvoiceById(invoiceId);
+  const result = await getInvoiceById(invoiceId);
 
-  if (!invoice) {
+  if (!result.success) {
+    throw new Error(result.error);
+  }
+
+  if (!result.data) {
     notFound();
   }
+
+  const invoice = result.data;
 
   // クライアント一覧を取得
   const clients = await getAllClients();

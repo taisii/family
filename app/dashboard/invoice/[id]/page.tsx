@@ -34,11 +34,17 @@ export default async function InvoiceDetailPage({
   }
 
   // 請求書データの取得
-  const invoice = await getInvoiceById(invoiceId);
+  const result = await getInvoiceById(invoiceId);
 
-  if (!invoice) {
+  if (!result.success) {
+    throw new Error(result.error);
+  }
+
+  if (!result.data) {
     notFound();
   }
+
+  const invoice = result.data;
 
   return (
     <div className="container mx-auto px-4 py-8">

@@ -241,7 +241,7 @@ export function useInvoiceCreation() {
       const cleaningRecordIds = values.cleaningRecordIds.map((id) =>
         parseInt(id)
       );
-      await createInvoice({
+      const result = await createInvoice({
         clientId: parseInt(values.clientId),
         billingMonth: values.billingMonth,
         issueDate: new Date(values.issueDate),
@@ -253,6 +253,10 @@ export function useInvoiceCreation() {
           : undefined,
         standardItems: values.standardItems || [],
       });
+      if (!result.success) {
+        toast.error(result.error || "請求書の作成に失敗しました");
+        return;
+      }
       toast.success("請求書を作成しました");
       await globalMutateSWR("/api/invoices"); // 請求書一覧のSWRキャッシュを再検証
       router.push("/dashboard/invoice");
