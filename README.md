@@ -22,8 +22,8 @@
     * **請求書管理:**
         * 新規請求書の作成 (クライアント、請求月、発行日、備考、請求元情報、清掃記録、標準項目を選択)
         * 請求書の一覧表示 (ページネーション対応、モバイルではカード形式、デスクトップではテーブル形式)
-        * 請求書詳細表示/page.tsx]
-        * 請求書編集/edit/page.tsx, taisii/family/taisii-family-723528cbf223afa153424d9e992f947d4ec71b2e/app/dashboard/invoice/actions.ts]
+        * 請求書の詳細表示
+        * 請求書の編集
         * 請求書PDFプレビューおよびダウンロード機能
     * **請求元情報管理:**
         * 請求元情報（会社名、住所、銀行口座等）の登録、一覧表示、編集、削除
@@ -36,12 +36,12 @@
 
 ## 使用技術
 
-* **フレームワーク:** Next.js 15 (Turbopack利用)
+* **フレームワーク:** Next.js 16 (Turbopack利用)
 * **言語:** TypeScript
-* **認証:** NextAuth.js 5
+* **認証:** NextAuth.js 5 (beta)
 * **ORM:** Prisma
 * **データベース:** PostgreSQL (マイグレーションファイルから推測)
-* **スタイリング:** Tailwind CSS
+* **スタイリング:** Tailwind CSS v4
 * **UIコンポーネント:** shadcn/ui (Radix UIベース)
     * `Button`, `Card`, `Dialog`, `DropdownMenu`, `Avatar`, `Input`, `Select`, `Checkbox`, `Table`, `Textarea`, `Pagination`, `Sonner` (トースト通知), `Sheet`, `Popover`, `Calendar`, `Switch`, `Separator`, `Alert`, `Badge`, `Skeleton` など
 * **フォーム管理:** React Hook Form
@@ -51,14 +51,14 @@
 * **PDF生成:** @react-pdf/renderer
 * **アイコン:** Lucide React
 * **リンター・フォーマッター:** Biome
-* **パッケージマネージャー:** npm または bun (package.jsonにbunの記載なし、npmの記載が主)
+* **パッケージマネージャー:** bun
 
 ## セットアップ方法
 
 ### 動作環境
 
-* Node.js 18.0.0 以上 (package.jsonのenginesフィールドで`^18.0.0 || ^20.0.0`を指定している場合あり、ここではREADME.mdの記載を優先)
-* npm または bun パッケージマネージャー
+* Node.js 18.0.0 以上
+* bun パッケージマネージャー
 
 ### インストール手順
 
@@ -72,8 +72,6 @@
 2.  依存関係をインストールします:
     ```bash
     bun install
-    # または
-    npm install
     ```
    
 
@@ -115,15 +113,14 @@
 2.  `.env.local` ファイルの `DATABASE_URL` を適切に設定します。
 3.  Prismaマイグレーションを実行してデータベーススキーマを適用します:
     ```bash
-    npx prisma migrate dev
+    bun prisma:migrate
     ```
-    または、もし初期スキーマが `prisma/migrations` 内に定義済みであれば、`prisma db push` も考えられます。
 
 ### データベースの初期データ投入 (オプション)
 
 開発環境で初期データを投入するには、以下のコマンドを実行します:
 ```bash
-npx prisma db seed
+bun prisma:seed
 ```
 
 これにより、`prisma/seed.ts` に定義されたサンプルデータがデータベースに登録されます。
@@ -132,8 +129,6 @@ npx prisma db seed
 
 ```bash
 bun dev
-# または
-npm run dev
 ```
 
 ブラウザで `http://localhost:3000` を開くとアプリケーションが表示されます。
