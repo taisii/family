@@ -261,9 +261,7 @@ export function useInvoiceCreation() {
         standardItems: values.standardItems || [],
       });
       if (!result.success) {
-        toast.error(
-          result.error.message || "請求書の作成に失敗しました",
-        );
+        toast.error(result.error.message || "請求書の作成に失敗しました");
         return;
       }
       toast.success("請求書を作成しました");

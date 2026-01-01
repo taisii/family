@@ -17,9 +17,7 @@ export async function getAll(): Promise<Result<Client[]>> {
   return ok(clients);
 }
 
-export async function create(
-  data: CreateClientDto,
-): Promise<Result<Client>> {
+export async function create(data: CreateClientDto): Promise<Result<Client>> {
   const client = await prisma.client.create({
     data: {
       name: data.name,
@@ -29,9 +27,7 @@ export async function create(
   return ok(client);
 }
 
-export async function update(
-  data: UpdateClientDto,
-): Promise<Result<Client>> {
+export async function update(data: UpdateClientDto): Promise<Result<Client>> {
   if (!data.id) {
     return err(serviceError.validation("クライアントIDが必要です。"));
   }
@@ -53,9 +49,7 @@ export async function update(
   return ok(client);
 }
 
-export async function remove(
-  id: number,
-): Promise<Result<null>> {
+export async function remove(id: number): Promise<Result<null>> {
   if (!id) {
     return err(serviceError.validation("クライアントIDが必要です。"));
   }

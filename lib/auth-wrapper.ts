@@ -1,11 +1,11 @@
+import { serviceError } from "@/service/errors";
+import { err, type Result } from "@/service/result";
 import {
   type AuthenticatedUser,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
 } from "@/service/user";
-import { serviceError } from "@/service/errors";
-import { err, type Result } from "@/service/result";
 
 export async function withAuthAction<T>(
   fn: (user: AuthenticatedUser) => Promise<Result<T>>,

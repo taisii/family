@@ -124,7 +124,11 @@ export async function create(
   }
 
   const cleaningRecords = await prisma.cleaningRecord.findMany({
-    where: { id: { in: data.cleaningRecordIds }, userId, clientId: data.clientId },
+    where: {
+      id: { in: data.cleaningRecordIds },
+      userId,
+      clientId: data.clientId,
+    },
     include: { apartment: true },
   });
   if (cleaningRecords.length !== data.cleaningRecordIds.length) {
@@ -147,9 +151,7 @@ export async function create(
       0,
     );
   if (calcTotal !== data.totalAmount) {
-    return err(
-      serviceError.validation("請求合計額が明細と一致しません。"),
-    );
+    return err(serviceError.validation("請求合計額が明細と一致しません。"));
   }
 
   const result = await prisma.$transaction(
@@ -285,9 +287,7 @@ export async function update(
       0,
     );
   if (calcTotal !== data.totalAmount) {
-    return err(
-      serviceError.validation("請求合計額が明細と一致しません。"),
-    );
+    return err(serviceError.validation("請求合計額が明細と一致しません。"));
   }
 
   const result = await prisma.$transaction(

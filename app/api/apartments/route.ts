@@ -9,7 +9,7 @@ import {
 
 export async function GET() {
   try {
-    const currentUser = await getCurrentAuthenticatedUser({ id: true });
+    const _currentUser = await getCurrentAuthenticatedUser({ id: true });
     const result = await getAll();
     if (!result.success) {
       return NextResponse.json(

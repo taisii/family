@@ -80,9 +80,7 @@ export async function update(
   return ok(apartment);
 }
 
-export async function remove(
-  id: number,
-): Promise<Result<null>> {
+export async function remove(id: number): Promise<Result<null>> {
   if (!id) {
     return err(serviceError.validation("物件IDが必要です。"));
   }

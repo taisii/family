@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { withAuthAction } from "@/lib/auth-wrapper";
+import * as apartmentService from "@/service/apartments";
 import { serviceError } from "@/service/errors";
 import { err } from "@/service/result";
-import * as apartmentService from "@/service/apartments";
 
 type CreateApartmentParams = {
   name: string;

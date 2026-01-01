@@ -2,9 +2,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { withAuthAction } from "@/lib/auth-wrapper";
+import * as billingInfoService from "@/service/billingInfo";
 import { serviceError } from "@/service/errors";
 import { err } from "@/service/result";
-import * as billingInfoService from "@/service/billingInfo";
 
 const BillingInfoSchema = z.object({
   name: z.string().min(1, "請求先名を入力してください。"),

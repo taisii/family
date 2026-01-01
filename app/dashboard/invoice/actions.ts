@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { withAuthAction } from "@/lib/auth-wrapper";
-import type { Result } from "@/service/result";
 import type { CreateInvoiceDto, UpdateInvoiceDto } from "@/service/invoices";
 import * as invoiceService from "@/service/invoices";
+import type { Result } from "@/service/result";
 import type { InvoiceWithDetails } from "./types";
 
 export async function getInvoiceById(
