@@ -1,8 +1,7 @@
 import type { StandardItem } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getAllByUserId } from "@/service/standardItems";
 import {
-  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
@@ -12,12 +11,14 @@ export async function GET() {
   try {
     const currentUser = await getCurrentAuthenticatedUser({ id: true });
 
-    const standardItems: StandardItem[] = await prisma.standardItem.findMany({
-      where: { userId: currentUser.id },
-      orderBy: [{ isActive: "desc" }, { name: "asc" }],
-    });
-
-    return NextResponse.json(standardItems);
+    const result = await getAllByUserId(currentUser.id);
+    if (!result.success) {
+      return NextResponse.json(
+        { error: result.error.message },
+        { status: result.error.statusCode },
+      );
+    }
+    return NextResponse.json(result.data as StandardItem[]);
   } catch (error: unknown) {
     console.error("API Route Error fetching standard items:", error);
     let errorMessage = "標準項目の取得中にサーバーエラーが発生しました";
@@ -29,8 +30,6 @@ export async function GET() {
     } else if (error instanceof UserNotFoundError) {
       errorMessage = "ユーザーデータが見つかりません";
       statusCode = 404;
-    } else if (error instanceof DatabaseError) {
-      errorMessage = `標準項目の取得中にデータベースエラーが発生しました: ${error.message}`;
     } else if (
       error instanceof Error &&
       error.message.startsWith("Incomplete user data")

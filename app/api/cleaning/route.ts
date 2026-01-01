@@ -1,8 +1,7 @@
-import type { CleaningRecord } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { getCleaningRecordsByUserId } from "@/service/cleaning";
+import type { CleaningRecordWithRelations } from "@/service/cleaning";
+import { getByUserId } from "@/service/cleaning";
 import {
-  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
@@ -12,10 +11,14 @@ export async function GET() {
   try {
     const currentUser = await getCurrentAuthenticatedUser({ id: true });
 
-    const cleaningRecords: CleaningRecord[] = await getCleaningRecordsByUserId(
-      currentUser.id,
-    );
-    return NextResponse.json(cleaningRecords);
+    const result = await getByUserId(currentUser.id);
+    if (!result.success) {
+      return NextResponse.json(
+        { error: result.error.message },
+        { status: result.error.statusCode },
+      );
+    }
+    return NextResponse.json(result.data as CleaningRecordWithRelations[]);
   } catch (error: unknown) {
     console.error("API Route Error fetching cleaning records:", error);
     let errorMessage = "清掃記録の取得中にサーバーエラーが発生しました";
@@ -27,8 +30,6 @@ export async function GET() {
     } else if (error instanceof UserNotFoundError) {
       errorMessage = "ユーザーデータが見つかりません";
       statusCode = 404;
-    } else if (error instanceof DatabaseError) {
-      errorMessage = `清掃記録の取得中にデータベースエラーが発生しました: ${error.message}`;
     } else if (
       error instanceof Error &&
       error.message.startsWith("Incomplete user data")

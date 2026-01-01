@@ -145,7 +145,7 @@ export function BillingInfoForm({
           await refreshData(); // SWRキャッシュを再検証
           if (onSubmitSuccess) onSubmitSuccess(); // 親コンポーネントに通知
         } else {
-          toast.error(result.error || "更新に失敗しました");
+          toast.error(result.error.message || "更新に失敗しました");
         }
       } else {
         // 新規作成
@@ -155,7 +155,7 @@ export function BillingInfoForm({
           await refreshData(); // SWRキャッシュを再検証
           if (onSubmitSuccess) onSubmitSuccess(); // 親コンポーネントに通知
         } else {
-          toast.error(result.error || "作成に失敗しました");
+          toast.error(result.error.message || "作成に失敗しました");
         }
       }
       onClose(); // フォームを閉じる

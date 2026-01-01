@@ -47,7 +47,7 @@ export function DeleteBillingInfoDialog({
         if (onConfirm) onConfirm(); // 親コンポーネントに成功を通知
         onClose(); // 成功時にダイアログを閉じる
       } else {
-        toast.error(result.error || "請求元情報の削除に失敗しました");
+        toast.error(result.error.message || "請求元情報の削除に失敗しました");
       }
     } catch (error) {
       console.error("Failed to delete billing info:", error);

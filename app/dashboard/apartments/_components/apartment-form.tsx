@@ -108,7 +108,7 @@ export function ApartmentForm({
             });
 
       if (!result.success) {
-        toast.error(result.error || "保存に失敗しました");
+        toast.error(result.error.message || "保存に失敗しました");
         return;
       }
 

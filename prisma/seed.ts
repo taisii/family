@@ -231,7 +231,7 @@ async function main() {
     prisma.invoiceItem.create({
       data: {
         invoiceId: invoice.id,
-        itemType: "cleaning_record",
+        itemType: "cleaning",
         cleaningRecordId: cleaningRecords[1].id,
         description: `${sampleApartment2.name}の清掃`,
         unitPrice: sampleApartment2.unitPrice,
@@ -242,7 +242,7 @@ async function main() {
     prisma.invoiceItem.create({
       data: {
         invoiceId: invoice.id,
-        itemType: "standard_item",
+        itemType: "standard",
         standardItemId: standardItems[0].id,
         description: standardItems[0].name,
         unitPrice: standardItems[0].defaultPrice,

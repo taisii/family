@@ -39,7 +39,7 @@ export function DeleteCleaningDialog({
         await refreshData();
         onClose();
       } else {
-        toast.error(result.error || "削除に失敗しました");
+        toast.error(result.error.message || "削除に失敗しました");
       }
     } catch (error) {
       console.error("Error deleting cleaning record:", error);

@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
+import { getAllByUserId, type InvoiceWithDetails } from "@/service/invoices";
 import {
-  getInvoicesWithDetailsByUserId,
-  type InvoiceWithDetails,
-} from "@/service/invoices";
-import {
-  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
@@ -12,14 +8,17 @@ import {
 
 export async function GET() {
   try {
-    // 1. Get authenticated user data (specifically the ID)
     const currentUser = await getCurrentAuthenticatedUser({ id: true });
-    // 2. Fetch invoices with details using the user ID
-    const invoices: InvoiceWithDetails[] = await getInvoicesWithDetailsByUserId(
-      currentUser.id,
-    );
+    const result = await getAllByUserId(currentUser.id);
 
-    return NextResponse.json(invoices);
+    if (!result.success) {
+      return NextResponse.json(
+        { error: result.error.message },
+        { status: result.error.statusCode },
+      );
+    }
+
+    return NextResponse.json(result.data as InvoiceWithDetails[]);
   } catch (error: unknown) {
     console.error("API Route Error fetching invoices:", error);
     let errorMessage = "請求書データの取得中にサーバーエラーが発生しました";
@@ -31,9 +30,6 @@ export async function GET() {
     } else if (error instanceof UserNotFoundError) {
       errorMessage = "ユーザーデータが見つかりません";
       statusCode = 404;
-    } else if (error instanceof DatabaseError) {
-      // DatabaseError の場合、元のエラーメッセージを含めることも検討
-      errorMessage = `請求書データの取得中にデータベースエラーが発生しました: ${error.message}`;
     } else if (
       error instanceof Error &&
       error.message.startsWith("Incomplete user data")

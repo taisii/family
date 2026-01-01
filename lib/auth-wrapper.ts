@@ -1,3 +1,5 @@
+import { serviceError } from "@/service/errors";
+import { err, type Result } from "@/service/result";
 import {
   type AuthenticatedUser,
   getCurrentAuthenticatedUser,
@@ -5,31 +7,24 @@ import {
   UserNotFoundError,
 } from "@/service/user";
 
-export type ActionResult<T> =
-  | { success: true; data: T }
-  | { success: false; error: string };
-
 export async function withAuthAction<T>(
-  fn: (user: AuthenticatedUser) => Promise<T>,
-): Promise<ActionResult<T>> {
+  fn: (user: AuthenticatedUser) => Promise<Result<T>>,
+): Promise<Result<T>> {
   try {
     const user = await getCurrentAuthenticatedUser();
-    const data = await fn(user);
-    return { success: true, data };
+    return await fn(user);
   } catch (error) {
     if (
       error instanceof SessionNotFoundError ||
       error instanceof UserNotFoundError
     ) {
-      return {
-        success: false,
-        error: "ユーザー認証に失敗しました。再度ログインしてください。",
-      };
+      return err(
+        serviceError.notAuthorized(
+          "ユーザー認証に失敗しました。再度ログインしてください。",
+        ),
+      );
     }
-    if (error instanceof Error) {
-      console.error(error);
-      return { success: false, error: error.message };
-    }
-    return { success: false, error: "処理中にエラーが発生しました。" };
+    console.error(error);
+    return err(serviceError.internal());
   }
 }

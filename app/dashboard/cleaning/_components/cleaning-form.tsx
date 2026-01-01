@@ -176,7 +176,7 @@ export function CleaningForm({
           toast.success("清掃記録を更新しました");
           await refreshData();
         } else {
-          toast.error(result.error || "更新に失敗しました");
+          toast.error(result.error.message || "更新に失敗しました");
         }
       } else {
         const result = await createCleaningRecord(formData);
@@ -184,7 +184,7 @@ export function CleaningForm({
           toast.success("清掃記録を追加しました");
           await refreshData();
         } else {
-          toast.error(result.error || "作成に失敗しました");
+          toast.error(result.error.message || "作成に失敗しました");
         }
       }
       onClose();

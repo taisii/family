@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { withAuthAction } from "@/lib/auth-wrapper";
-import { prisma } from "@/lib/prisma";
+import * as apartmentService from "@/service/apartments";
+import { serviceError } from "@/service/errors";
+import { err } from "@/service/result";
 
 type CreateApartmentParams = {
   name: string;
@@ -23,16 +25,23 @@ type UpdateApartmentParams = {
 export async function createApartment(params: CreateApartmentParams) {
   const { name, clientId, unitPrice, shouldRedirect = false } = params;
 
-  const result = await withAuthAction(async () => {
-    const apartment = await prisma.apartment.create({
-      data: {
-        name,
-        clientId,
-        unitPrice,
-      },
+  const result = await withAuthAction(async (user) => {
+    if (user.role !== "ADMIN") {
+      return err(
+        serviceError.notAuthorized(
+          "アパートメントの作成は管理者のみ可能です。",
+        ),
+      );
+    }
+    const serviceResult = await apartmentService.create({
+      name,
+      clientId,
+      unitPrice,
     });
-    revalidatePath("/dashboard/apartments");
-    return apartment;
+    if (serviceResult.success) {
+      revalidatePath("/dashboard/apartments");
+    }
+    return serviceResult;
   });
 
   if (result.success && shouldRedirect) {
@@ -45,17 +54,24 @@ export async function createApartment(params: CreateApartmentParams) {
 export async function updateApartment(params: UpdateApartmentParams) {
   const { id, name, clientId, unitPrice, shouldRedirect = false } = params;
 
-  const result = await withAuthAction(async () => {
-    const apartment = await prisma.apartment.update({
-      where: { id },
-      data: {
-        name,
-        clientId,
-        unitPrice,
-      },
+  const result = await withAuthAction(async (user) => {
+    if (user.role !== "ADMIN") {
+      return err(
+        serviceError.notAuthorized(
+          "アパートメントの更新は管理者のみ可能です。",
+        ),
+      );
+    }
+    const serviceResult = await apartmentService.update({
+      id,
+      name,
+      clientId,
+      unitPrice,
     });
-    revalidatePath("/dashboard/apartments");
-    return apartment;
+    if (serviceResult.success) {
+      revalidatePath("/dashboard/apartments");
+    }
+    return serviceResult;
   });
 
   if (result.success && shouldRedirect) {
@@ -69,12 +85,19 @@ export async function deleteApartment(
   id: number,
   shouldRedirect: boolean = false,
 ) {
-  const result = await withAuthAction(async () => {
-    await prisma.apartment.delete({
-      where: { id },
-    });
-    revalidatePath("/dashboard/apartments");
-    return null;
+  const result = await withAuthAction(async (user) => {
+    if (user.role !== "ADMIN") {
+      return err(
+        serviceError.notAuthorized(
+          "アパートメントの削除は管理者のみ可能です。",
+        ),
+      );
+    }
+    const serviceResult = await apartmentService.remove(id);
+    if (serviceResult.success) {
+      revalidatePath("/dashboard/apartments");
+    }
+    return serviceResult;
   });
 
   if (result.success && shouldRedirect) {

@@ -1,8 +1,7 @@
 import type { BillingInfo } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma"; // prismaインスタンスを直接利用
+import { getAllByUserId } from "@/service/billingInfo";
 import {
-  DatabaseError,
   getCurrentAuthenticatedUser,
   SessionNotFoundError,
   UserNotFoundError,
@@ -12,12 +11,14 @@ export async function GET() {
   try {
     const currentUser = await getCurrentAuthenticatedUser({ id: true }); // ユーザーIDのみ取得
 
-    const billingInfos: BillingInfo[] = await prisma.billingInfo.findMany({
-      where: { userId: currentUser.id },
-      orderBy: [{ isDefault: "desc" }, { name: "asc" }],
-    });
-
-    return NextResponse.json(billingInfos);
+    const result = await getAllByUserId(currentUser.id);
+    if (!result.success) {
+      return NextResponse.json(
+        { error: result.error.message },
+        { status: result.error.statusCode },
+      );
+    }
+    return NextResponse.json(result.data as BillingInfo[]);
   } catch (error: unknown) {
     console.error("API Route Error fetching billing infos:", error);
     let errorMessage = "請求元情報の取得中にサーバーエラーが発生しました";
@@ -29,8 +30,6 @@ export async function GET() {
     } else if (error instanceof UserNotFoundError) {
       errorMessage = "ユーザーデータが見つかりません";
       statusCode = 404;
-    } else if (error instanceof DatabaseError) {
-      errorMessage = `請求元情報の取得中にデータベースエラーが発生しました: ${error.message}`;
     } else if (
       error instanceof Error &&
       error.message.startsWith("Incomplete user data")

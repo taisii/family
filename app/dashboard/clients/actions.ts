@@ -1,22 +1,18 @@
 "use server";
 
 import type { Client } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { withAuthAction } from "@/lib/auth-wrapper";
+import * as clientService from "@/service/clients";
 
 /**
  * すべてのクライアントを取得する
  */
 export async function getAllClients(): Promise<Client[]> {
-  try {
-    const clients = await prisma.client.findMany({
-      orderBy: {
-        name: "asc",
-      },
-    });
+  const result = await withAuthAction(() => clientService.getAll());
 
-    return clients;
-  } catch (error) {
-    console.error("Error fetching clients:", error);
-    throw new Error("クライアントデータの取得中にエラーが発生しました");
+  if (!result.success) {
+    throw new Error(result.error.message);
   }
+
+  return result.data;
 }
