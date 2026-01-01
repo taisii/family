@@ -154,8 +154,8 @@ export function ApartmentForm({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>アパート名</FormLabel>
-                  <FormControl>
+                  <FormLabel required>アパート名</FormLabel>
+                  <FormControl required>
                     <Input
                       placeholder="アパート名を入力"
                       {...field}
@@ -173,14 +173,14 @@ export function ApartmentForm({
               name="clientId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>クライアント</FormLabel>
+                  <FormLabel required>クライアント</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
                     value={field.value}
                     disabled={isSubmitting}
                   >
-                    <FormControl>
+                    <FormControl required>
                       <SelectTrigger className="w-full">
                         <SelectValue placeholder="クライアントを選択" />
                       </SelectTrigger>
@@ -206,8 +206,8 @@ export function ApartmentForm({
               name="unitPrice"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>清掃単価（円）</FormLabel>
-                  <FormControl>
+                  <FormLabel required>清掃単価（円）</FormLabel>
+                  <FormControl required>
                     <Input
                       type="number"
                       placeholder="単価を入力"

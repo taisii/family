@@ -193,8 +193,8 @@ export function BillingInfoForm({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>名前</FormLabel>
-                  <FormControl>
+                  <FormLabel required>名前</FormLabel>
+                  <FormControl required>
                     <Input
                       placeholder="例：○○会社用"
                       {...field}
@@ -215,8 +215,8 @@ export function BillingInfoForm({
                 name="postalCode"
                 render={({ field }) => (
                   <FormItem className="md:col-span-1">
-                    <FormLabel>郵便番号</FormLabel>
-                    <FormControl>
+                    <FormLabel required>郵便番号</FormLabel>
+                    <FormControl required>
                       <Input
                         placeholder="例：123-4567"
                         {...field}
@@ -233,8 +233,8 @@ export function BillingInfoForm({
                 name="address"
                 render={({ field }) => (
                   <FormItem className="md:col-span-2">
-                    <FormLabel>住所</FormLabel>
-                    <FormControl>
+                    <FormLabel required>住所</FormLabel>
+                    <FormControl required>
                       <Input
                         placeholder="例：東京都渋谷区..."
                         {...field}
@@ -252,8 +252,8 @@ export function BillingInfoForm({
               name="billerName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>請求名義</FormLabel>
-                  <FormControl>
+                  <FormLabel required>請求名義</FormLabel>
+                  <FormControl required>
                     <Input
                       placeholder="例：株式会社○○"
                       {...field}
@@ -270,8 +270,8 @@ export function BillingInfoForm({
               name="billerAddress"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>請求住所</FormLabel>
-                  <FormControl>
+                  <FormLabel required>請求住所</FormLabel>
+                  <FormControl required>
                     <Input
                       placeholder="例：東京都渋谷区..."
                       {...field}
@@ -289,8 +289,8 @@ export function BillingInfoForm({
                 name="bankName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>銀行名</FormLabel>
-                    <FormControl>
+                    <FormLabel required>銀行名</FormLabel>
+                    <FormControl required>
                       <Input
                         placeholder="例：○○銀行"
                         {...field}
@@ -307,8 +307,8 @@ export function BillingInfoForm({
                 name="branchName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>支店名</FormLabel>
-                    <FormControl>
+                    <FormLabel required>支店名</FormLabel>
+                    <FormControl required>
                       <Input
                         placeholder="例：渋谷支店"
                         {...field}
@@ -327,8 +327,8 @@ export function BillingInfoForm({
                 name="accountType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>口座種別</FormLabel>
-                    <FormControl>
+                    <FormLabel required>口座種別</FormLabel>
+                    <FormControl required>
                       <Input
                         placeholder="例：普通"
                         {...field}
@@ -345,8 +345,8 @@ export function BillingInfoForm({
                 name="accountNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>口座番号</FormLabel>
-                    <FormControl>
+                    <FormLabel required>口座番号</FormLabel>
+                    <FormControl required>
                       <Input
                         placeholder="例：1234567"
                         {...field}
@@ -363,8 +363,8 @@ export function BillingInfoForm({
                 name="accountHolder"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>口座名義</FormLabel>
-                    <FormControl>
+                    <FormLabel required>口座名義</FormLabel>
+                    <FormControl required>
                       <Input
                         placeholder="例：カ）○○"
                         {...field}

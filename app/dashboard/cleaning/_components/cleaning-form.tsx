@@ -212,8 +212,8 @@ export function CleaningForm({
               name="date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>日付</FormLabel>
-                  <FormControl>
+                  <FormLabel required>日付</FormLabel>
+                  <FormControl required>
                     <Input type="date" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
@@ -225,7 +225,7 @@ export function CleaningForm({
               name="apartmentId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>アパート</FormLabel>
+                  <FormLabel required>アパート</FormLabel>
                   <div className="flex items-center gap-2">
                     <div className="flex-grow">
                       <Select
@@ -237,7 +237,7 @@ export function CleaningForm({
                         value={field.value}
                         disabled={isSubmitting}
                       >
-                        <FormControl>
+                        <FormControl required>
                           <SelectTrigger className="w-full">
                             <SelectValue placeholder="アパートを選択" />
                           </SelectTrigger>
@@ -276,13 +276,13 @@ export function CleaningForm({
               name="clientId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>管理会社</FormLabel>
+                  <FormLabel required>管理会社</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     value={field.value}
                     disabled={isSubmitting || !form.watch("apartmentId")}
                   >
-                    <FormControl>
+                    <FormControl required>
                       <SelectTrigger>
                         <SelectValue placeholder="管理会社を選択" />
                       </SelectTrigger>

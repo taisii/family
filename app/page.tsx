@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { auth } from "../auth";
+import { GoogleLoginButton } from "./components/GoogleLoginButton";
 import { IllustrationImage } from "./components/IllustrationImage";
 
 export default async function Home() {
@@ -64,9 +65,7 @@ export default async function Home() {
                 </Button>
               </>
             ) : (
-              <Button asChild className="w-full sm:w-auto">
-                <Link href="/login">ログインする</Link>
-              </Button>
+              <GoogleLoginButton />
             )}
           </CardFooter>
         </Card>

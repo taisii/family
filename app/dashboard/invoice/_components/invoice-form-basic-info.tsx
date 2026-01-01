@@ -54,7 +54,7 @@ export function InvoiceFormBasicInfo<
         name={"clientId" as FieldPath<TFormValues>}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>クライアント</FormLabel>
+            <FormLabel required>クライアント</FormLabel>
             <Select
               onValueChange={(value) => {
                 field.onChange(value);
@@ -62,7 +62,7 @@ export function InvoiceFormBasicInfo<
               value={field.value}
               disabled={isLoading || isEditing} // 編集モードの場合は無効化
             >
-              <FormControl>
+              <FormControl required>
                 <SelectTrigger>
                   <SelectValue placeholder="クライアントを選択" />
                 </SelectTrigger>
@@ -85,7 +85,7 @@ export function InvoiceFormBasicInfo<
         name={"billingMonth" as FieldPath<TFormValues>}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>請求月</FormLabel>
+            <FormLabel required>請求月</FormLabel>
             <Select
               onValueChange={(value) => {
                 field.onChange(value);
@@ -93,7 +93,7 @@ export function InvoiceFormBasicInfo<
               value={field.value}
               disabled={isLoading}
             >
-              <FormControl>
+              <FormControl required>
                 <SelectTrigger>
                   <SelectValue placeholder="請求月を選択" />
                 </SelectTrigger>
@@ -125,8 +125,8 @@ export function InvoiceFormBasicInfo<
         name={"issueDate" as FieldPath<TFormValues>}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>発行日</FormLabel>
-            <FormControl>
+            <FormLabel required>発行日</FormLabel>
+            <FormControl required>
               <Input type="date" {...field} disabled={isLoading} />
             </FormControl>
             <FormMessage />

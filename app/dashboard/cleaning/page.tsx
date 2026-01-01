@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { ErrorState, LoadingState } from "@/components/common";
+import { DashboardBreadcrumb } from "@/components/dashboard-breadcrumb";
 import { AddCleaningButton } from "./_components/add-cleaning-button";
 import { CleaningList } from "./_components/cleaning-list";
 import { useCleaningData } from "./_hooks/useCleaningData";
@@ -69,6 +70,7 @@ function CleaningContent() {
 export default function CleaningPage() {
   return (
     <div className="container p-6">
+      <DashboardBreadcrumb />
       <CleaningContent />
     </div>
   );
