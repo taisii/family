@@ -17,7 +17,7 @@ import {
 // useSearchParamsを使用するコンポーネントを分離
 function LoginContent() {
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
   const [isLoading, setIsLoading] = useState(false);
 
   const handleGoogleLogin = async () => {

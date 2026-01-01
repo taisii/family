@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { useUserRole } from "@/app/hooks/useUserRole";
 import { ErrorState, LoadingState } from "@/components/common";
+import { DashboardBreadcrumb } from "@/components/dashboard-breadcrumb";
 import { AddApartmentButton } from "./_components/add-apartment-button";
 import { ApartmentList } from "./_components/apartment-list";
 import { useApartmentData } from "./_hooks/useApartmentData";
@@ -84,6 +85,7 @@ function ApartmentsContent() {
 export default function ApartmentsPage() {
   return (
     <div className="container mx-auto px-4 py-10">
+      <DashboardBreadcrumb />
       <ApartmentsContent />
     </div>
   );

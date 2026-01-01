@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAllClients } from "@/app/dashboard/clients/actions";
 import { auth } from "@/auth";
+import { DashboardBreadcrumb } from "@/components/dashboard-breadcrumb";
 import { Button } from "@/components/ui/button";
 import InvoiceCreationForm from "../_components/invoice-creation-form";
 
@@ -17,6 +18,7 @@ export default async function CreateInvoicePage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <DashboardBreadcrumb />
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">新規請求書作成</h1>
         <Link href="/dashboard/invoice">
@@ -24,7 +26,7 @@ export default async function CreateInvoicePage() {
         </Link>
       </div>
 
-      <div className="bg-white p-6 rounded-lg shadow-sm">
+      <div className="bg-card p-6 rounded-lg shadow-sm">
         <InvoiceCreationForm clients={clients} />
       </div>
     </div>

@@ -2,6 +2,7 @@ import { ArrowLeft, Edit } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { DashboardBreadcrumb } from "@/components/dashboard-breadcrumb";
 import InvoicePDFViewer from "@/components/pdf/invoice-pdf-viewer";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +49,9 @@ export default async function InvoiceDetailPage({
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <DashboardBreadcrumb
+        currentPageLabel={`#${invoice.id} - ${invoice.client.name}`}
+      />
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-2">
           <Link href="/dashboard/invoice">

@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { ErrorState, LoadingState } from "@/components/common";
+import { DashboardBreadcrumb } from "@/components/dashboard-breadcrumb";
 import { AddBillingInfoButton } from "./_components/add-billing-info-button";
 import { BillingInfoList } from "./_components/billing-info-list";
 import { useBillingInfoData } from "./_hooks/useBillingInfoData";
@@ -64,6 +65,7 @@ function BillingInfoContent() {
 export default function BillingInfoPage() {
   return (
     <div className="container mx-auto px-4 py-10">
+      <DashboardBreadcrumb />
       <BillingInfoContent />
     </div>
   );
