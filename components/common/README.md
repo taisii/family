@@ -7,12 +7,7 @@
 すべてのコンポーネントはインデックスからエクスポートされているため、以下のようにインポートできます：
 
 ```tsx
-import {
-  ErrorState,
-  LoadingState,
-  EmptyState,
-  OperationOverlay,
-} from "@/components/common";
+import { ErrorState, LoadingState, EmptyState } from "@/components/common";
 ```
 
 ## 利用可能なコンポーネント
@@ -39,19 +34,6 @@ import {
   size="md" // "sm" | "md" | "lg", デフォルトは "md"
   fullScreen={false} // フルスクリーン表示、デフォルトは false
 />
-```
-
-### OperationOverlay
-
-操作中（データ更新中など）に内容の上にオーバーレイを表示するコンポーネント。
-
-```tsx
-<OperationOverlay
-  isLoading={isLoading}
-  message="カスタムメッセージ" // オプション
->
-  {children}
-</OperationOverlay>
 ```
 
 ### EmptyState

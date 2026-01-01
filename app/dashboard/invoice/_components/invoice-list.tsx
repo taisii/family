@@ -1,9 +1,12 @@
 "use client";
 
+import { PlusCircle } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Pagination } from "@/app/components/ui/pagination";
 import { useMediaQuery } from "@/app/hooks/use-media-query";
 import { EmptyState } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import type { InvoiceWithDetails } from "../types";
 import { InvoiceCard } from "./invoice-card";
 import { InvoiceTable } from "./invoice-table";
@@ -53,7 +56,14 @@ export const InvoiceList = ({ invoices }: InvoiceListProps) => {
     return (
       <EmptyState
         title="請求書がありません"
-        description="まだ請求書がありません。「新規作成」ボタンから請求書を作成してください。"
+        action={
+          <Link href="/dashboard/invoice/create">
+            <Button size="lg">
+              <PlusCircle className="h-4 w-4" />
+              最初の請求書を作成
+            </Button>
+          </Link>
+        }
       />
     );
   }

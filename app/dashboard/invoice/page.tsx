@@ -18,9 +18,6 @@ function InvoiceHeader() {
     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
       <div>
         <h1 className="text-3xl font-bold">請求書管理</h1>
-        <p className="text-muted-foreground">
-          請求書を表示、作成、管理できます。
-        </p>
       </div>
       <Link href="/dashboard/invoice/create" className="w-full sm:w-auto">
         <Button className="w-full sm:w-auto">

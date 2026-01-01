@@ -30,9 +30,6 @@ const TableEmptyState = () => (
       <div className="flex flex-col items-center justify-center">
         <Building className="h-8 w-8 text-muted-foreground mb-2" />
         <p className="text-muted-foreground">アパートがありません</p>
-        <p className="text-sm text-muted-foreground">
-          「新規登録」ボタンからアパートを登録してください。
-        </p>
       </div>
     </TableCell>
   </TableRow>
@@ -67,9 +64,6 @@ export function ApartmentList({ apartments, clients }: ApartmentListProps) {
 
   return (
     <div className="w-full overflow-hidden">
-      <div className="md:hidden mb-4 text-sm text-muted-foreground">
-        <p>※ スマホ画面では簡易表示になっています</p>
-      </div>
       <div className="w-full overflow-x-auto">
         <Table>
           <TableHeader>

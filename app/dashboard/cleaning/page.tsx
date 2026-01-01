@@ -23,9 +23,6 @@ function CleaningContent() {
     <div className="flex justify-between items-center mb-8">
       <div>
         <h1 className="text-3xl font-bold">清掃記録</h1>
-        <p className="text-muted-foreground">
-          清掃記録を管理し、追加・編集・削除できます。
-        </p>
       </div>
       <AddCleaningButton
         apartments={apartments}

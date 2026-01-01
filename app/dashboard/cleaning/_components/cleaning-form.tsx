@@ -1,14 +1,18 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { Apartment, CleaningRecord, Client } from "@prisma/client";
+import type {
+  Apartment,
+  CleaningRecord,
+  Client,
+  InvoiceItem,
+} from "@prisma/client";
 import dayjs from "dayjs";
-import { Dices } from "lucide-react";
+import { Dices, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { OperationOverlay } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -38,6 +42,7 @@ import { createCleaningRecord, updateCleaningRecord } from "../actions";
 export type CleaningRecordWithDetails = CleaningRecord & {
   apartment?: Apartment | null;
   client?: Client | null;
+  invoiceItems?: InvoiceItem[];
 };
 
 type CleaningFormProps = {
@@ -199,7 +204,6 @@ export function CleaningForm({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
-        <OperationOverlay isLoading={isSubmitting} message="処理中..." />
         <DialogHeader>
           <DialogTitle>
             {isEditing ? "清掃記録を編集" : "清掃記録を追加"}
@@ -337,6 +341,7 @@ export function CleaningForm({
                 キャンセル
               </Button>
               <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isSubmitting
                   ? isEditing
                     ? "更新中..."

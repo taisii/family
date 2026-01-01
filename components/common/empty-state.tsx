@@ -16,18 +16,18 @@ type EmptyStateProps = {
  */
 export function EmptyState({
   title = "データがありません",
-  description = "表示できるデータが登録されていません。",
-  icon = <InboxIcon className="h-12 w-12 text-muted-foreground mb-4" />,
+  description,
+  icon = <InboxIcon className="h-14 w-14 text-muted-foreground" />,
   action,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center p-8 bg-muted/50 rounded-lg">
-      {icon}
-      <p className="text-muted-foreground mb-2">{title}</p>
-      <p className="text-sm text-muted-foreground text-center mb-4">
-        {description}
-      </p>
-      {action && <div className="mt-2">{action}</div>}
+    <div className="flex flex-col items-center justify-center rounded-lg bg-muted/50 px-6 py-10 text-center">
+      <div className="mb-4">{icon}</div>
+      <p className="text-lg font-medium text-foreground">{title}</p>
+      {description && (
+        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+      )}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }

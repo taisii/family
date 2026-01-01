@@ -32,12 +32,7 @@ export function BillingInfoList({ billingInfos }: BillingInfoListProps) {
 
   // 空の場合のUI
   if (billingInfos.length === 0) {
-    return (
-      <EmptyState
-        title="請求元情報が登録されていません"
-        description="「新規登録」ボタンから請求元情報を登録してください。"
-      />
-    );
+    return <EmptyState title="請求元情報が登録されていません" />;
   }
 
   const handleEditClick = (billingInfo: BillingInfo) => {
